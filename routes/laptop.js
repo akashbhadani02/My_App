@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/bookAuth");
 const User = require("../models/User");
+const { assertProductAvailable, getProductStatus } = require("../utils/productAvailability");
 const LAPTOP_PRICE = 65000;
 router.get("/status", auth, async (req,res)=>{
   const user=await User.findById(req.user.id).select("laptopPurchase wallet").lean();
@@ -14,9 +15,11 @@ router.get("/status", auth, async (req,res)=>{
     laptopPurchase.deliveryStep = 1;
     laptopPurchase.deliveryStatus = laptopPurchase.deliveryStatus || "Order Approved";
   }
-  res.json({success:true,laptopPurchase,wallet:Number(user?.wallet||0),price:LAPTOP_PRICE});
+  const productStatus = await getProductStatus("laptop");
+  res.json({success:true,productStatus,laptopPurchase,wallet:Number(user?.wallet||0),price:LAPTOP_PRICE});
 });
 router.post("/request", auth, async (req,res)=>{
+  try { await assertProductAvailable("laptop"); } catch(e) { return res.status(e.status||409).json({success:false,message:e.message}); }
   const paymentReference=String(req.body?.paymentReference||"").trim();
   const paymentScreenshot=String(req.body?.paymentScreenshot||"").trim();
   const paymentScreenshotName=String(req.body?.paymentScreenshotName||"").trim().slice(0,120);
@@ -38,7 +41,7 @@ router.post("/request", auth, async (req,res)=>{
   await user.save(); res.json({success:true,message:"Laptop order submitted. Admin will verify payment and contact you for dispatch.",status:"pending"});
 });
 router.post("/wallet-purchase", auth, async (req,res)=>{
-  try{
+  try{ await assertProductAvailable("laptop");
     const shippingAddress=String(req.body?.shippingAddress||"").trim().slice(0,1000);
     const studentPhoto=String(req.body?.studentPhoto||"").trim();
     const studentMarksheet=String(req.body?.studentMarksheet||"").trim();
