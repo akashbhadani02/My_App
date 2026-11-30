@@ -612,7 +612,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 </head>
 
 <body>
-<div id="courseOverview" class="course-overview">
+<div id="courseOverview" class="course-overview" style="display:none">
   <header class="course-hero">
     <div class="course-brand"><img src="/aducate-logo.png" alt="Aducate Logo"><span>ADUCATE • ENGLISH LEARNING</span></div>
     <div class="course-hero-grid">
@@ -662,6 +662,12 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
       <article class="earning-card"><div class="icon">🪙</div><h3>Rewards & Wallet</h3><p>Available rewards અને wallet activity સરળતાથી track કરો.</p><span class="tag">TRACK REWARDS</span></article>
       <article class="earning-card"><div class="icon">📈</div><h3>Progress + Performance</h3><p>Quiz, learning અને activity performance જોઈને તમારી progress improve કરો.</p><span class="tag">GROW DAILY</span></article>
     </div>
+  </section>
+
+
+  <section class="course-section" id="physicalProducts" style="padding:24px 0">
+    <div class="section-heading"><span>ADUCATE PRODUCTS</span><h2>📚 Book, 📱 Tablet & 💻 Laptop</h2><p>Admin દ્વારા અપડેટ કરેલી price, image અને availability અહીં જોવા મળશે. Product details જુઓ અને ખરીદી માટે login કરો.</p></div>
+    <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><div class="module-card">Products loading...</div></div>
   </section>
 
   <section class="book-offer">
@@ -784,10 +790,19 @@ function getDeviceId(){
 }
 
 
+
+async function loadOverviewProducts(){
+ const grid=document.getElementById('overviewProductGrid');if(!grid)return;
+ try{const d=await (window.__overviewProductDataPromise||(window.__overviewProductDataPromise=fetch('/api/admin/public-product-prices',{cache:'default'}).then(r=>{if(!r.ok)throw new Error('Product data request failed');return r.json();}).catch(e=>{window.__overviewProductDataPromise=null;throw e;})));const products=(d.products||[]).filter(p=>p.active!==false&&['book','tablet','laptop'].includes(String(p.key||'').toLowerCase()));
+ if(!products.length){grid.innerHTML='<div class="module-card">No products currently listed.</div>';return;}
+ grid.innerHTML=products.map(p=>{const key=String(p.key||'').toLowerCase(),status=p.status||'available',label=status==='coming-soon'?'COMING SOON':status==='out-of-stock'?'OUT OF STOCK':'AVAILABLE',fallback=key==='book'?'/book.jpeg':key==='tablet'?'/tablet-aducate.png':'/laptop-aducate.jpg',image=p.imageData||p.image||fallback,name=String(p.name||key).replace(/[<>\"']/g,'');const safeImage=String(image).replace(/[\"']/g,'');const action=status==='available'?`<button type="button" onclick="openCourseLogin()" style="margin-top:12px">${key==='book'?'📖 Get Book':'🛒 Order Now'}</button>`:'';return `<article class="module-card" style="text-align:center"><div style="height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:12px"><img loading="lazy" decoding="async" src="${safeImage}" alt="${name}" style="max-width:100%;max-height:180px;object-fit:contain" onerror="this.style.display='none'"></div><h3>${name}</h3><h2 style="margin:8px 0">₹${Number(p.price||0).toLocaleString('en-IN')}</h2><span class="tag" style="display:inline-block">${label}</span>${action}</article>`}).join('');
+ }catch(e){grid.innerHTML='<div class="module-card">Products could not be loaded.</div>';}}
+
 function showCourseOverview(){
     const overview = document.getElementById("courseOverview");
     const shell = document.getElementById("loginShell");
     if (overview) overview.style.display = "block";
+    loadOverviewProducts();
     if (shell) shell.style.display = "none";
     window.scrollTo({top:0, behavior:"smooth"});
 }
@@ -874,7 +889,7 @@ if(data.success){
 
 }
 
-showCourseOverview();
+openCourseLogin();
 
 async function login(){
     const mobile = document.getElementById("loginMobile").value.trim();
@@ -1149,3 +1164,5 @@ body{background:radial-gradient(circle at 8% 8%,#e0e7ff 0,transparent 27%),radia
  .login-shell button{min-height:46px!important}
 }
 </style>
+
+<script>document.addEventListener("DOMContentLoaded",function(){if(typeof showCourseOverview==="function")showCourseOverview();});</script>

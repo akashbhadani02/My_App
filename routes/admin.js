@@ -330,7 +330,7 @@ router.get("/presence", adminAuth, async (req, res) => {
         res.set("Pragma", "no-cache");
         res.set("Expires", "0");
 
-        const ONLINE_TIMEOUT = 7000;
+        const ONLINE_TIMEOUT = 12000;
         const now = Date.now();
         const users = await User.find({ isDeleted: { $ne: true } })
             .select("name lastSeen isBlocked")
@@ -381,7 +381,7 @@ router.get("/users", adminAuth, async (req, res) => {
                 const difference =
                     currentTime - lastSeenTime;
 
-                const ONLINE_TIMEOUT = 7000; // Offline after 3 seconds without heartbeat
+                const ONLINE_TIMEOUT = 12000; // Offline after 3 seconds without heartbeat
 
                 if (difference <= ONLINE_TIMEOUT) {
                     online = true;
@@ -1313,7 +1313,7 @@ router.get("/control-center", adminAuth, async (req, res) => {
             .lean();
 
         const now = Date.now();
-        const onlineTimeout = 7000;
+        const onlineTimeout = 12000;
 
         const mapped = users.map(u => ({
             ...u,
@@ -1623,7 +1623,7 @@ router.get("/pro/dashboard", adminAuth, async (req,res)=>{
     try{
         const today=proTodayKey();
         const users=await User.find({}).select("-password").lean();
-        const active=users.filter(u=>u.lastSeen && Date.now()-new Date(u.lastSeen).getTime()<=7000);
+        const active=users.filter(u=>u.lastSeen && Date.now()-new Date(u.lastSeen).getTime()<=12000);
         const stats={
             students:users.length,
             online:active.length,
@@ -2354,7 +2354,17 @@ router.delete("/book-purchase/:id", adminAuth, async (req, res) => {
 
 // Product price and stock manager: Admin controls the status visible to students.
 router.get('/product-prices', adminAuth, async (req,res)=>{try{let doc=await ProductPrice.findOne();if(!doc){doc=await ProductPrice.create({products:[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]});}res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
-router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100)return res.status(400).json({success:false,message:'Invalid product list'});const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
-router.get('/public-product-prices',async(req,res)=>{try{res.set('Cache-Control','no-store, no-cache, must-revalidate, max-age=0');const doc=await ProductPrice.findOne().lean();res.json({success:true,products:doc?.products||[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]});}catch(e){res.status(500).json({success:false});}});
+router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100)return res.status(400).json({success:false,message:'Invalid product list'});const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();invalidatePublicProductCache();res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
+// Small process-local cache + request coalescing for the public product catalog.
+// TTL is intentionally short and writes invalidate it immediately.
+let publicProductCache = { expiresAt: 0, value: null, pending: null };
+function invalidatePublicProductCache(){ publicProductCache.expiresAt=0; publicProductCache.value=null; publicProductCache.pending=null; }
+router.get('/public-product-prices',async(req,res)=>{try{
+  res.set('Cache-Control','public, max-age=3, stale-while-revalidate=10');
+  const now=Date.now();
+  if(publicProductCache.value && publicProductCache.expiresAt>now) return res.json(publicProductCache.value);
+  if(!publicProductCache.pending) publicProductCache.pending=ProductPrice.findOne().lean().then(doc=>({success:true,products:doc?.products||[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]})).catch(err=>{throw err;});
+  const value=await publicProductCache.pending; publicProductCache.value=value; publicProductCache.expiresAt=Date.now()+3000; publicProductCache.pending=null; res.json(value);
+}catch(e){publicProductCache.pending=null;res.status(500).json({success:false});}});
 
 module.exports = router;

@@ -102,28 +102,26 @@ router.post("/login", async (req, res) => {
 
     try {
 
-        const { mobile, password } = req.body;
+        const { mobile, password } = req.body || {};
+        if (!mobile || !password) return res.status(400).json({ success: false, message: "Mobile અને Password જરૂરી છે." });
 
-        const user = await User.findOne({ mobile, isDeleted: { $ne: true } });
+        // Run the account lookup and global login-lock lookup together to avoid
+        // two serial database round trips on every login.
+        const [user, loginLock] = await Promise.all([
+            User.findOne({ mobile, isDeleted: { $ne: true } }),
+            Admin.findOne({ userLoginLocked: true }).select("_id").lean()
+        ]);
 
-        if (!user) {
-
-            return res.status(404).json({
-                success: false,
-                message: "User Not Found"
-            });
-
-        }
-
-        // Admin-wide login lock: after "Logout All Users", students remain
-        // unable to login until the admin explicitly enables users again.
-        const loginLock = await Admin.findOne({ userLoginLocked: true }).select("_id").lean();
         if (loginLock) {
             return res.status(403).json({
                 success: false,
                 loginLocked: true,
                 message: "Student login is temporarily disabled by admin. Please try again later."
             });
+        }
+
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User Not Found" });
         }
 
         let match = false;

@@ -1004,7 +1004,7 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
 
             const diff = Date.now() - new Date(lastSeen).getTime();
 
-            if (diff <= 7000) {
+            if (diff <= 12000) {
                 return "<span style='color:#16a34a;font-weight:bold;'>🟢 Online</span>";
             }
 
@@ -1051,7 +1051,7 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
 
             container.innerHTML = users.map(user => {
                 const lastSeenMs = user.lastSeen ? new Date(user.lastSeen).getTime() : 0;
-                const isOnline = lastSeenMs > 0 && (Date.now() - lastSeenMs) <= 7000;
+                const isOnline = lastSeenMs > 0 && (Date.now() - lastSeenMs) <= 12000;
                 const spinRemaining = Math.max(0, 100 - Number(user.spinCycleQuestionsAnswered ?? user.dailyQuestionsAnswered ?? 0));
                 const warnings = Number(user.warningCount || 0);
                 const statusClass = isOnline ? 'is-online' : 'is-offline';
@@ -1321,7 +1321,7 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
 
         function isUserOnlineNow(user) {
             const t = user?.lastSeen ? new Date(user.lastSeen).getTime() : 0;
-            return t > 0 && (Date.now() - t) <= 7000;
+            return t > 0 && (Date.now() - t) <= 12000;
         }
 
         function updateOnlineUsersCount() {
@@ -2625,7 +2625,7 @@ ${w.status === "Approved" ? `
             const now = Number(window.__presenceServerTime || Date.now());
             const onlineCount = presenceUsers.filter(u => {
                 const t = u.lastSeen ? new Date(u.lastSeen).getTime() : 0;
-                return t > 0 && (now - t) <= 7000;
+                return t > 0 && (now - t) <= 12000;
             }).length;
             const onlineCounter = document.getElementById("ap2Online");
             if (onlineCounter) onlineCounter.textContent = onlineCount;
@@ -2637,7 +2637,7 @@ ${w.status === "Approved" ? `
                 const u = byId.get(String(card.dataset.userId));
                 if (!u) return;
                 const lastSeenMs = u.lastSeen ? new Date(u.lastSeen).getTime() : 0;
-                const isOnline = lastSeenMs > 0 && (now - lastSeenMs) <= 7000;
+                const isOnline = lastSeenMs > 0 && (now - lastSeenMs) <= 12000;
                 card.classList.toggle("is-online", isOnline);
                 card.classList.toggle("is-offline", !isOnline);
                 const status = card.querySelector(".admin-user-status");
@@ -2661,7 +2661,7 @@ ${w.status === "Approved" ? `
                 if (!u) return;
 
                 const lastSeenMs = u.lastSeen ? new Date(u.lastSeen).getTime() : 0;
-                const isOnline = lastSeenMs > 0 && (now - lastSeenMs) <= 7000;
+                const isOnline = lastSeenMs > 0 && (now - lastSeenMs) <= 12000;
                 row.classList.toggle("student-online-row", isOnline);
                 row.classList.toggle("student-offline-row", !isOnline);
 
@@ -2726,7 +2726,7 @@ ${w.status === "Approved" ? `
             }
         }
 
-        let livePresenceTimer = setInterval(refreshLivePresence, 3000);
+        let livePresenceTimer = setInterval(() => { if (!document.hidden) refreshLivePresence(); }, 5000);
 
         //==========================
         // Initial Load
@@ -2786,7 +2786,7 @@ ${w.status === "Approved" ? `
             }
         }
         checkStudentBlockAlerts();
-        setInterval(checkStudentBlockAlerts, 10000);
+        setInterval(() => { if (!document.hidden) checkStudentBlockAlerts(); }, 15000);
 
         let adminDataRefreshBusy = false;
         async function refreshAdminDataLive() {
@@ -2803,7 +2803,7 @@ ${w.status === "Approved" ? `
                 adminDataRefreshBusy = false;
             }
         }
-        setInterval(refreshAdminDataLive, 15000);
+        setInterval(() => { if (!document.hidden) refreshAdminDataLive(); }, 20000);
 
         async function permanentlyDeleteAllQuestions() {
             const firstConfirm = confirm(
@@ -2996,7 +2996,7 @@ ${w.status === "Approved" ? `
             window.ap2RenderStudents = () => {
                 const term = (document.getElementById("ap2Search").value || "").toLowerCase();
                 const list = D.users.filter(u => (name(u) + " " + uid(u) + " " + (u.mobile || "")).toLowerCase().includes(term));
-                document.getElementById("ap2StudentRows").innerHTML = list.map(u => `<tr class="${u.isBlocked ? 'ap2-presence-offline' : ((u.lastSeen && Date.now() - new Date(u.lastSeen).getTime() <= 7000) ? 'ap2-presence-online' : 'ap2-presence-offline')}"><td><b>${esc(name(u))}</b><br><span class="ap2-muted">${esc(uid(u))}</span><br>${esc(u.mobile || "")}</td><td>${u.isBlocked ? '<span class="ap2-badge ap2-blue">Blocked</span>' : (u.lastSeen && Date.now() - new Date(u.lastSeen).getTime() <= 7000) ? '<span class="ap2-badge ap2-green">Online</span>' : '<span class="ap2-badge ap2-red">Offline</span>'}</td><td>${q(u)} Today<br>Spin: ${spinQ(u)}/100<br>Total: ${Number(u.totalQuestionsAnswered || 0)}</td><td>${money(u.wallet)}</td><td>${money(u.totalEarn)}</td><td>${Number(u.warningCount || 0)}</td><td>${spinQ(u) >= 100 ? '<span class="ap2-badge ap2-green">Eligible</span>' : 'Locked'}</td><td><div class="ap2-student-actions"><button class="ap2-btn ap2-action ap2-profile" onclick="ap2Details('${esc(uid(u))}')" title="Student Profile">👤 Profile</button><button class="ap2-btn ap2-action ap2-edit" onclick="editTotalEarn('${esc(uid(u))}',${Number(u.totalEarn || 0)})" title="Edit Total Earn">✏️ Edit Earn</button><button class="ap2-btn ap2-action ap2-block" onclick="ap2Block('${esc(uid(u))}',${!u.isBlocked})" title="Block / Unblock">${u.isBlocked ? '🟢 Unblock' : '🚫 Block'}</button><button class="ap2-btn ap2-action ap2-warning" onclick="ap2Warn('${esc(uid(u))}')" title="Warnings">⚠️ Warning</button><button class="ap2-btn ap2-action ap2-lifeline" onclick="ap2LifelineUser('${esc(uid(u))}')" title="Lifeline History">🛟 Lifeline</button><button class="ap2-btn ap2-action ap2-answered" onclick="ap2AnsweredQuestions('${esc(uid(u))}')" title="Answered Questions">📚 Answered</button><button class="ap2-btn ap2-action ap2-reset" onclick="ap2ResetLifelines('${esc(uid(u))}')" title="Reset all lifelines">🔄 Reset Life</button></div></td></tr>`).join("") || '<tr><td colspan="8">No students found.</td></tr>';
+                document.getElementById("ap2StudentRows").innerHTML = list.map(u => `<tr class="${u.isBlocked ? 'ap2-presence-offline' : ((u.lastSeen && Date.now() - new Date(u.lastSeen).getTime() <= 12000) ? 'ap2-presence-online' : 'ap2-presence-offline')}"><td><b>${esc(name(u))}</b><br><span class="ap2-muted">${esc(uid(u))}</span><br>${esc(u.mobile || "")}</td><td>${u.isBlocked ? '<span class="ap2-badge ap2-blue">Blocked</span>' : (u.lastSeen && Date.now() - new Date(u.lastSeen).getTime() <= 12000) ? '<span class="ap2-badge ap2-green">Online</span>' : '<span class="ap2-badge ap2-red">Offline</span>'}</td><td>${q(u)} Today<br>Spin: ${spinQ(u)}/100<br>Total: ${Number(u.totalQuestionsAnswered || 0)}</td><td>${money(u.wallet)}</td><td>${money(u.totalEarn)}</td><td>${Number(u.warningCount || 0)}</td><td>${spinQ(u) >= 100 ? '<span class="ap2-badge ap2-green">Eligible</span>' : 'Locked'}</td><td><div class="ap2-student-actions"><button class="ap2-btn ap2-action ap2-profile" onclick="ap2Details('${esc(uid(u))}')" title="Student Profile">👤 Profile</button><button class="ap2-btn ap2-action ap2-edit" onclick="editTotalEarn('${esc(uid(u))}',${Number(u.totalEarn || 0)})" title="Edit Total Earn">✏️ Edit Earn</button><button class="ap2-btn ap2-action ap2-block" onclick="ap2Block('${esc(uid(u))}',${!u.isBlocked})" title="Block / Unblock">${u.isBlocked ? '🟢 Unblock' : '🚫 Block'}</button><button class="ap2-btn ap2-action ap2-warning" onclick="ap2Warn('${esc(uid(u))}')" title="Warnings">⚠️ Warning</button><button class="ap2-btn ap2-action ap2-lifeline" onclick="ap2LifelineUser('${esc(uid(u))}')" title="Lifeline History">🛟 Lifeline</button><button class="ap2-btn ap2-action ap2-answered" onclick="ap2AnsweredQuestions('${esc(uid(u))}')" title="Answered Questions">📚 Answered</button><button class="ap2-btn ap2-action ap2-reset" onclick="ap2ResetLifelines('${esc(uid(u))}')" title="Reset all lifelines">🔄 Reset Life</button></div></td></tr>`).join("") || '<tr><td colspan="8">No students found.</td></tr>';
             };
             window.ap2Details = async id => {
                 try {
@@ -3657,9 +3657,9 @@ async function saveActivityRewardSettings(){const rewards={};document.querySelec
 <script id="product-availability-admin-script">
 let productAvailabilityAdminItems=[];
 async function productAvailabilityAdminFetch(path,options={}){const r=await fetch('/api/admin'+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('adminToken'),...(options.headers||{})},cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.message||'Request failed');return d;}
-function renderProductAvailabilityAdmin(){const el=document.getElementById('productAvailabilityRows');const label={available:'Available / In Stock','out-of-stock':'Out of Stock','coming-soon':'Coming Soon'};el.innerHTML=productAvailabilityAdminItems.map((p,i)=>`<div style="border:1px solid var(--border,#ddd);padding:12px;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:center"><div><b>${p.name}</b><small style="display:block">Key: ${p.key}</small></div><div>Price: ₹${Number(p.price||0).toLocaleString('en-IN')}</div><label>Status<select onchange="productAvailabilityAdminItems[${i}].status=this.value" style="display:block;width:100%;padding:8px;margin-top:5px"><option value="available" ${p.status==='available'?'selected':''}>Available / In Stock</option><option value="coming-soon" ${p.status==='coming-soon'?'selected':''}>Coming Soon</option><option value="out-of-stock" ${p.status==='out-of-stock'?'selected':''}>Out of Stock</option></select></label><label><input type="checkbox" ${p.active!==false?'checked':''} onchange="productAvailabilityAdminItems[${i}].active=this.checked"> Product Active</label></div>`).join('');}
+function renderProductAvailabilityAdmin(){const el=document.getElementById('productAvailabilityRows');const label={available:'Available / In Stock','out-of-stock':'Out of Stock','coming-soon':'Coming Soon'};el.innerHTML=productAvailabilityAdminItems.map((p,i)=>`<div style="border:1px solid var(--border,#ddd);padding:12px;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:center"><div><b>${p.name}</b><small style="display:block">Key: ${p.key}</small></div><div>Price: ₹${Number(p.price||0).toLocaleString("en-IN")}<label>Change price<input type="number" min="0" value="${Number(p.price||0)}" onchange="productAvailabilityAdminItems[${i}].price=Number(this.value)"></label><label>Image URL<input value="${p.image||""}" onchange="productAvailabilityAdminItems[${i}].image=this.value"></label></div><label>Status<select onchange="productAvailabilityAdminItems[${i}].status=this.value" style="display:block;width:100%;padding:8px;margin-top:5px"><option value="available" ${p.status==='available'?'selected':''}>Available / In Stock</option><option value="coming-soon" ${p.status==='coming-soon'?'selected':''}>Coming Soon</option><option value="out-of-stock" ${p.status==='out-of-stock'?'selected':''}>Out of Stock</option></select></label><label><input type="checkbox" ${p.active!==false?'checked':''} onchange="productAvailabilityAdminItems[${i}].active=this.checked"> Product Active</label></div>`).join('');}
 async function loadProductAvailabilityAdmin(){try{const d=await productAvailabilityAdminFetch('/product-prices');productAvailabilityAdminItems=d.products||[];renderProductAvailabilityAdmin();document.getElementById('productAvailabilityMessage').textContent='Loaded product settings.';}catch(e){document.getElementById('productAvailabilityMessage').textContent='Load failed: '+e.message;}}
-async function saveProductAvailabilityAdmin(){if(!confirm("તમે Product Details માં કરેલા ફેરફારો Save કરવા માંગો છો?"))return;const btn=document.querySelector("#productAvailabilityAdminSection button[onclick=\"saveProductAvailabilityAdmin()\"]");const msg=document.getElementById("productAvailabilityMessage");if(btn){btn.disabled=true;btn.textContent="⏳ Saving...";}try{const d=await productAvailabilityAdminFetch('/product-prices',{method:'PUT',body:JSON.stringify({products:productAvailabilityAdminItems})});productAvailabilityAdminItems=d.products||productAvailabilityAdminItems;renderProductAvailabilityAdmin();msg.textContent='✅ Product details updated successfully! Student panel will update within 5 seconds.';msg.style.color="#16a34a";alert("✅ Product details updated successfully!");}catch(e){msg.textContent='❌ Save failed: '+e.message;msg.style.color="#dc2626";alert("❌ Save failed: "+e.message);}finally{if(btn){btn.disabled=false;btn.textContent="💾 Save Changes";}}}
+async function saveProductAvailabilityAdmin(){if(!confirm("તમે Product Details માં કરેલા ફેરફારો Save કરવા માંગો છો?"))return;const btn=document.querySelector("#productAvailabilityAdminSection button[onclick=\"saveProductAvailabilityAdmin()\"]");const msg=document.getElementById("productAvailabilityMessage");if(btn){btn.disabled=true;btn.textContent="⏳ Saving...";}try{const d=await productAvailabilityAdminFetch('/product-prices',{method:'PUT',body:JSON.stringify({products:productAvailabilityAdminItems})});productAvailabilityAdminItems=d.products||productAvailabilityAdminItems;renderProductAvailabilityAdmin();msg.textContent='✅ Product details updated successfully! Student panel refreshes product data quickly (cache invalidated on save).';msg.style.color="#16a34a";alert("✅ Product details updated successfully!");}catch(e){msg.textContent='❌ Save failed: '+e.message;msg.style.color="#dc2626";alert("❌ Save failed: "+e.message);}finally{if(btn){btn.disabled=false;btn.textContent="💾 Save Changes";}}}
 function openProductAvailabilityAdmin(){const sections=['adminSectionDashboard','adminSectionUsers','adminSectionWithdrawals','adminSectionDeleted','adminSectionCommand','adminSectionQuestions','adminSectionAdmins'];sections.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('admin-section-hidden');});document.querySelectorAll('.admin-main-menu button[data-admin-section]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.admin-main-menu button').forEach(b=>b.classList.remove('active'));const b=document.getElementById('productAvailabilityAdminBtn');if(b)b.classList.add('active');document.querySelectorAll('#productAvailabilityAdminSection').forEach(el=>el.style.display='block');loadProductAvailabilityAdmin();}
 </script>
 </body>
