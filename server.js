@@ -18,6 +18,7 @@ const bonusRoutes = require("./routes/bonus");
 const addonRoutes = require("./routes/addons");
 const bookRoutes = require("./routes/book");
 const tabletRoutes = require("./routes/tablet");
+const laptopRoutes = require("./routes/laptop");
 const aiCoachRoutes = require("./routes/aiCoach");
 const subscriptionRoutes = require("./routes/subscription");
 
@@ -63,6 +64,7 @@ app.use("/api/bonus", bonusRoutes);
 app.use("/api/addons", addonRoutes);
 app.use("/api/book", bookRoutes);
 app.use("/api/tablet", tabletRoutes);
+app.use("/api/laptop", laptopRoutes);
 app.use("/api/ai-coach", aiCoachRoutes);
 
 

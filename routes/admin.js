@@ -8,6 +8,7 @@ const User = require("../models/User");
 const Question = require("../models/Question");
 const LifelineUsage = require("../models/LifelineUsage");
 const { revokeStudentSubscription } = require("../services/subscriptionLifecycle");
+const ProductPrice = require("../models/ProductPrice");
 
 const CREDENTIAL_ALGO = "aes-256-gcm";
 const CREDENTIAL_KEY = crypto.createHash("sha256")
@@ -2137,6 +2138,117 @@ router.put("/tablet-purchase/:id/reject", adminAuth, async (req,res)=>{
   catch(err){res.status(500).json({success:false,message:err.message});}
 });
 
+
+// ================= PHYSICAL LAPTOP ORDERS =================
+// ================= PHYSICAL TABLET ORDERS =================
+router.get("/laptop-purchases", adminAuth, async (req,res)=>{
+  try{const users=await User.find({isDeleted:{$ne:true},"laptopPurchase.status":{$in:["pending","approved","rejected"]}}).select("name mobile laptopPurchase.status laptopPurchase.price laptopPurchase.paymentReference laptopPurchase.paymentMethod laptopPurchase.paymentScreenshotName laptopPurchase.shippingAddress laptopPurchase.requestedAt laptopPurchase.approvedAt laptopPurchase.finalDeliveryDate laptopPurchase.adminNote laptopPurchase.access laptopPurchase.deliveryStep laptopPurchase.deliveryStatus laptopPurchase.deliveryNote laptopPurchase.deliveryReason laptopPurchase.deliveryUpdatedAt laptopPurchase.deliveryUpdates").sort({"laptopPurchase.requestedAt":-1}).lean();res.set("Cache-Control","no-store");res.json({success:true,users});}
+  catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.get("/laptop-purchase/:id/document", adminAuth, async (req,res)=>{
+  try{const type=String(req.query.type||"");const fields={paymentScreenshot:"laptopPurchase.paymentScreenshot",studentPhoto:"laptopPurchase.studentPhoto",studentMarksheet:"laptopPurchase.studentMarksheet"};if(!fields[type])return res.status(400).json({success:false,message:"Invalid document type."});const user=await User.findById(req.params.id).select(fields[type]).lean();if(!user)return res.status(404).json({success:false,message:"Student not found."});const value=type==="paymentScreenshot"?user.laptopPurchase?.paymentScreenshot:type==="studentPhoto"?user.laptopPurchase?.studentPhoto:user.laptopPurchase?.studentMarksheet;if(!value)return res.status(404).json({success:false,message:"Document not found."});res.set("Cache-Control","no-store");res.json({success:true,document:value});}
+  catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.put("/laptop-purchase/:id/approve", adminAuth, async (req,res)=>{
+  try{
+    const rawDate=String(req.body?.finalDeliveryDate||"").trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return res.status(400).json({success:false,message:"Please provide the final delivery date (YYYY-MM-DD)."});
+    const deliveryDate=new Date(rawDate+"T12:00:00.000Z");
+    if(Number.isNaN(deliveryDate.getTime()) || deliveryDate.toISOString().slice(0,10)!==rawDate) return res.status(400).json({success:false,message:"Invalid final delivery date."});
+    const user=await User.findById(req.params.id);
+    if(!user)return res.status(404).json({success:false,message:"Student not found"});
+    if(!user.laptopPurchase||user.laptopPurchase.status!=="pending")return res.status(400).json({success:false,message:"No pending laptop order."});
+    user.laptopPurchase.status="approved";user.laptopPurchase.price=65000;user.laptopPurchase.approvedAt=new Date();user.laptopPurchase.finalDeliveryDate=deliveryDate;
+    user.laptopPurchase.adminNote=String(req.body?.adminNote||"Order verified and approved.").trim();
+    await user.save();res.json({success:true,message:"Laptop order approved with final delivery date.",finalDeliveryDate:rawDate});
+  }catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.put("/laptop-purchase/:id/delivery-date", adminAuth, async (req,res)=>{
+  try{
+    const rawDate=String(req.body?.finalDeliveryDate||"").trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return res.status(400).json({success:false,message:"Please provide the delivery date (YYYY-MM-DD)."});
+    const deliveryDate=new Date(rawDate+"T12:00:00.000Z");
+    if(Number.isNaN(deliveryDate.getTime()) || deliveryDate.toISOString().slice(0,10)!==rawDate) return res.status(400).json({success:false,message:"Invalid delivery date."});
+    const user=await User.findById(req.params.id);
+    if(!user)return res.status(404).json({success:false,message:"Student not found"});
+    const order=user.laptopPurchase;
+    if(!order || order.status!=="approved")return res.status(400).json({success:false,message:"Only approved laptop orders can have their delivery date changed."});
+    const oldDate=order.finalDeliveryDate ? new Date(order.finalDeliveryDate).toISOString().slice(0,10) : "Not set";
+    if(oldDate===rawDate)return res.json({success:true,message:"Delivery date is unchanged.",finalDeliveryDate:rawDate});
+    order.finalDeliveryDate=deliveryDate;
+    const now=new Date();
+    order.deliveryUpdates=order.deliveryUpdates||[];
+    order.deliveryUpdates.push({step:Number(order.deliveryStep||1),status:String(order.deliveryStatus||"Order Approved"),note:`Expected delivery date changed from ${oldDate} to ${rawDate}.`,reason:"",updatedAt:now});
+    order.deliveryUpdatedAt=now;
+    await user.save();
+    res.json({success:true,message:"Expected delivery date updated. Student can see the new date.",finalDeliveryDate:rawDate});
+  }catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.put("/laptop-purchase/:id/delivery", adminAuth, async (req,res)=>{
+  try{
+    const user=await User.findById(req.params.id);
+    if(!user)return res.status(404).json({success:false,message:"Student not found"});
+    const order=user.laptopPurchase;
+    if(!order || !["approved"].includes(order.status))return res.status(400).json({success:false,message:"Only approved laptop orders can be updated."});
+    const step=Number(req.body?.step);
+    const stages=["Order Approved","Processing","In Transit","Out for Delivery","Delivered"];
+    if(!Number.isInteger(step) || step<1 || step>5)return res.status(400).json({success:false,message:"Select a valid delivery step."});
+    const note=String(req.body?.note||"").trim().slice(0,500);
+    const reason=String(req.body?.reason||"").trim().slice(0,500);
+    const failed=Boolean(req.body?.failed);
+    if(failed && reason.length<3)return res.status(400).json({success:false,message:"Please enter the reason for delivery failure."});
+    if(failed && step===5)return res.status(400).json({success:false,message:"A delivered order cannot be marked as failed."});
+    const now=new Date();
+    order.deliveryStep=step;
+    order.deliveryStatus=failed?"Delivery Failed":stages[step-1];
+    order.deliveryNote=note;
+    order.deliveryReason=failed?reason:"";
+    order.deliveryUpdatedAt=now;
+    order.deliveryUpdates=order.deliveryUpdates||[];
+    order.deliveryUpdates.push({step,status:order.deliveryStatus,note,reason:failed?reason:"",updatedAt:now});
+    await user.save();
+    res.json({success:true,message:"Delivery status updated. Student can now see this update.",deliveryStatus:order.deliveryStatus});
+  }catch(err){res.status(500).json({success:false,message:err.message});}
+});
+
+router.put("/laptop-purchase/:id/cancel", adminAuth, async (req,res)=>{
+  try{
+    const user=await User.findById(req.params.id);
+    if(!user)return res.status(404).json({success:false,message:"Student not found"});
+    const order=user.laptopPurchase;
+    if(!order || !["pending","approved"].includes(order.status))return res.status(400).json({success:false,message:"Only pending or approved orders can be cancelled."});
+    if(order.paymentMethod==="WALLET" && order.status!=="cancelled"){
+      const refund=Number(order.price||65000);
+      user.wallet=Math.round((Number(user.wallet||0)+refund)*100)/100;
+      user.walletTransactions=user.walletTransactions||[];
+      user.walletTransactions.push({time:new Date(),type:"CREDIT",amount:refund,reason:"Laptop order cancelled by admin — wallet refund",adminId:"SYSTEM"});
+    }
+    order.status="cancelled"; order.cancelledAt=new Date(); order.adminNote=String(req.body?.adminNote||"Order cancelled by admin.").trim();
+    await user.save();res.json({success:true,message:order.paymentMethod==="WALLET"?"Order cancelled and wallet payment refunded.":"Order cancelled. UPI refund must be handled separately."});
+  }catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.delete("/laptop-purchase/:id", adminAuth, async (req,res)=>{
+  try{
+    const user=await User.findById(req.params.id);
+    if(!user)return res.status(404).json({success:false,message:"Student not found"});
+    const order=user.laptopPurchase;
+    if(!order || !["pending","approved","rejected"].includes(order.status)) return res.status(404).json({success:false,message:"Laptop request not found."});
+    // Wallet-funded requests are refunded when the admin deletes the order.
+    if(order.paymentMethod==="WALLET"){
+      const refund=Number(order.price||65000);
+      user.wallet=Math.round((Number(user.wallet||0)+refund)*100)/100;
+      user.walletTransactions=user.walletTransactions||[];
+      user.walletTransactions.push({time:new Date(),type:"CREDIT",amount:refund,reason:"Laptop order deleted by admin — wallet refund",adminId:"SYSTEM"});
+    }
+    user.laptopPurchase={status:"none",price:65000,paymentReference:"",paymentMethod:"",paymentScreenshot:"",paymentScreenshotName:"",studentPhoto:"",studentMarksheet:"",shippingAddress:"",requestedAt:null,approvedAt:null,finalDeliveryDate:null,adminNote:""};
+    await user.save();res.json({success:true,message:order.paymentMethod==="WALLET"?"Laptop request deleted and wallet payment refunded.":"Laptop request deleted."});
+  }catch(err){res.status(500).json({success:false,message:err.message});}
+});
+router.put("/laptop-purchase/:id/reject", adminAuth, async (req,res)=>{
+  try{const user=await User.findById(req.params.id);if(!user)return res.status(404).json({success:false,message:"Student not found"});if(user.laptopPurchase?.paymentMethod==="WALLET")return res.status(400).json({success:false,message:"Wallet-paid order cannot be rejected here. Refund the wallet amount manually before changing its status."});user.laptopPurchase.status="rejected";user.laptopPurchase.adminNote=String(req.body?.adminNote||"Payment could not be verified.").trim();await user.save();res.json({success:true,message:"Laptop order rejected."});}
+  catch(err){res.status(500).json({success:false,message:err.message});}
+});
+
 // ================= BOOK PURCHASE MANAGEMENT =================
 router.get("/book-purchase/:id/payment-proof", adminAuth, async (req,res)=>{
     try{const user=await User.findById(req.params.id).select("bookPurchase.paymentScreenshot").lean();if(!user)return res.status(404).json({success:false,message:"Student not found."});const value=user.bookPurchase?.paymentScreenshot;if(!value)return res.status(404).json({success:false,message:"Payment screenshot not found."});res.set("Cache-Control","no-store");res.json({success:true,document:value});}
@@ -2239,5 +2351,10 @@ router.delete("/book-purchase/:id", adminAuth, async (req, res) => {
         res.json({ success:true, message:"Student book request deleted successfully." });
     } catch (err) { res.status(500).json({ success:false, message:err.message }); }
 });
+
+// Dynamic admin product pricing manager
+router.get('/product-prices', adminAuth, async (req,res)=>{ try{let doc=await ProductPrice.findOne(); if(!doc){doc=await ProductPrice.create({products:[{key:'book',name:'Book',price:499},{key:'tablet',name:'Tablet',price:4999},{key:'laptop',name:'Laptop',price:65000}]});} res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
+router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100) return res.status(400).json({success:false,message:'Invalid product list'}); const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
+router.get('/public-product-prices', async (req,res)=>{try{const doc=await ProductPrice.findOne().lean();res.json({success:true,products:doc?.products||[{key:'book',name:'Book',price:499},{key:'tablet',name:'Tablet',price:4999},{key:'laptop',name:'Laptop',price:65000}]});}catch(e){res.status(500).json({success:false});}});
 
 module.exports = router;

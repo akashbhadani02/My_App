@@ -112,6 +112,30 @@ const userSchema = new mongoose.Schema(
             deliveryUpdates: [{ step: Number, status: String, note: String, reason: String, updatedAt: { type: Date, default: Date.now } }]
         },
 
+        // Physical laptop order — fixed price ₹65,000
+        // Physical Android laptop order — fixed price ₹65,000
+        laptopPurchase: {
+            status: { type: String, enum: ["none", "pending", "approved", "rejected"], default: "none" },
+            price: { type: Number, default: 65000 },
+            paymentReference: { type: String, default: "" },
+            paymentMethod: { type: String, enum: ["UPI", "WALLET", ""], default: "" },
+            paymentScreenshot: { type: String, default: "" },
+            paymentScreenshotName: { type: String, default: "" },
+            studentPhoto: { type: String, default: "" },
+            studentMarksheet: { type: String, default: "" },
+            shippingAddress: { type: String, default: "", maxlength: 1000 },
+            requestedAt: { type: Date, default: null },
+            approvedAt: { type: Date, default: null },
+            finalDeliveryDate: { type: Date, default: null },
+            adminNote: { type: String, default: "" },
+            deliveryStep: { type: Number, min: 0, max: 5, default: 0 },
+            deliveryStatus: { type: String, enum: ["Order Approved", "Processing", "In Transit", "Out for Delivery", "Delivered", "Delivery Failed"], default: "Order Approved" },
+            deliveryNote: { type: String, default: "", maxlength: 500 },
+            deliveryReason: { type: String, default: "", maxlength: 500 },
+            deliveryUpdatedAt: { type: Date, default: null },
+            deliveryUpdates: [{ step: Number, status: String, note: String, reason: String, updatedAt: { type: Date, default: Date.now } }]
+        },
+
         quizScore: {
             type: Number,
             default: 0,
