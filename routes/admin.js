@@ -5,10 +5,10 @@ const jwt = require("jsonwebtoken");
 
 const Admin = require("../models/Admin");
 const User = require("../models/User");
+const ProductPrice = require("../models/ProductPrice");
 const Question = require("../models/Question");
 const LifelineUsage = require("../models/LifelineUsage");
 const { revokeStudentSubscription } = require("../services/subscriptionLifecycle");
-const ProductPrice = require("../models/ProductPrice");
 
 const CREDENTIAL_ALGO = "aes-256-gcm";
 const CREDENTIAL_KEY = crypto.createHash("sha256")
@@ -2352,9 +2352,9 @@ router.delete("/book-purchase/:id", adminAuth, async (req, res) => {
     } catch (err) { res.status(500).json({ success:false, message:err.message }); }
 });
 
-// Dynamic admin product pricing manager
-router.get('/product-prices', adminAuth, async (req,res)=>{ try{let doc=await ProductPrice.findOne(); if(!doc){doc=await ProductPrice.create({products:[{key:'book',name:'Book',price:499},{key:'tablet',name:'Tablet',price:4999},{key:'laptop',name:'Laptop',price:65000}]});} res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
-router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100) return res.status(400).json({success:false,message:'Invalid product list'}); const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
-router.get('/public-product-prices', async (req,res)=>{try{res.set('Cache-Control','no-store, no-cache, must-revalidate, max-age=0');const doc=await ProductPrice.findOne().lean();res.json({success:true,products:doc?.products||[{key:'book',name:'Book',price:499},{key:'tablet',name:'Tablet',price:4999},{key:'laptop',name:'Laptop',price:65000}]});}catch(e){res.status(500).json({success:false});}});
+// Product price and stock manager: Admin controls the status visible to students.
+router.get('/product-prices', adminAuth, async (req,res)=>{try{let doc=await ProductPrice.findOne();if(!doc){doc=await ProductPrice.create({products:[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]});}res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
+router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100)return res.status(400).json({success:false,message:'Invalid product list'});const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
+router.get('/public-product-prices',async(req,res)=>{try{res.set('Cache-Control','no-store, no-cache, must-revalidate, max-age=0');const doc=await ProductPrice.findOne().lean();res.json({success:true,products:doc?.products||[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]});}catch(e){res.status(500).json({success:false});}});
 
 module.exports = router;

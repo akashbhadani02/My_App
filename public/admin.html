@@ -446,7 +446,7 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
   <button type="button" onclick="editQuestionPrizeSettings()">❓ Question Bank Prize Settings</button>
   <button type="button" onclick="editSpinPrizeSettings()">🎡 Spin Prize Settings</button>
   <button data-admin-section="admins" onclick="showAdminSection('admins')">👑 Admins</button>
-  <button type="button" id="productPriceAdminBtn" onclick="openProductPriceAdmin()">🛍️ Product Prices</button>
+  <button type="button" id="productAvailabilityAdminBtn" onclick="openProductAvailabilityAdmin()">📦 Product Availability</button>
 </div>
 
 
@@ -871,7 +871,6 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
 
         // ===== Compact Admin Main Menu =====
         function showAdminSection(name){
-            const priceSection=document.getElementById("productPriceAdmin"); if(priceSection) priceSection.style.display="none"; const priceBtn=document.getElementById("productPriceAdminBtn"); if(priceBtn) priceBtn.classList.remove("active");
             const map={
                 dashboard:'adminSectionDashboard',
                 users:'adminSectionUsers',
@@ -886,6 +885,7 @@ input,select,textarea{width:100%;min-height:42px;padding:10px 12px;border:1px so
                 if(el) el.classList.toggle('admin-section-hidden',k!==name);
             });
             document.querySelectorAll('.admin-main-menu button[data-admin-section]').forEach(b=>b.classList.toggle('active',b.dataset.adminSection===name));
+            const productAvailabilitySection=document.getElementById('productAvailabilityAdminSection');if(productAvailabilitySection)productAvailabilitySection.style.display='none';const availabilityBtn=document.getElementById('productAvailabilityAdminBtn');if(availabilityBtn)availabilityBtn.classList.remove('active');
             if(name==='users' && typeof loadUsers==='function') loadUsers();
             if(name==='withdrawals' && typeof loadWithdraws==='function') loadWithdraws();
             if(name==='deleted' && typeof loadDeletedUsers==='function') loadDeletedUsers();
@@ -3653,27 +3653,15 @@ async function saveActivityRewardSettings(){const rewards={};document.querySelec
 </script>
 
 
-<section id="productPriceAdmin" style="display:none;margin:20px;padding:18px;border:1px solid #dbe2ea;border-radius:16px;background:#fff;color:#172033"><h2>🛍️ Product Price Management</h2><p>Manage product names, prices, image paths and visibility.</p><button onclick="loadProductPrices()">Load / Refresh Products</button><div id="priceProductRows" style="display:grid;gap:10px;margin:14px 0"></div><button onclick="addPriceProductRow()">➕ Add Product</button> <button onclick="saveProductPrices()" style="background:#16a34a;color:white;padding:10px 16px">💾 Save Products</button><div id="priceAdminMsg" style="margin-top:10px"></div></section>
-<script>
-function openProductPriceAdmin(){
- const sectionIds=['adminSectionDashboard','adminSectionUsers','adminSectionWithdrawals','adminSectionDeleted','adminSectionCommand','adminSectionQuestions','adminSectionAdmins'];
- sectionIds.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('admin-section-hidden');});
- document.querySelectorAll('.admin-main-menu button[data-admin-section]').forEach(b=>b.classList.remove('active'));
- const btn=document.getElementById('productPriceAdminBtn');if(btn)btn.classList.add('active');
- const sec=document.getElementById('productPriceAdmin');if(sec){sec.style.display='block';sec.scrollIntoView({behavior:'smooth',block:'start'});}
- loadProductPrices();
-}
+<section id="productAvailabilityAdminSection" style="display:none;margin:20px;padding:18px;border:1px solid #dbe2ea;border-radius:16px;background:var(--surface,#fff);color:var(--text,#172033)"><h2>📦 Product Availability Management</h2><p>Change product status here. Saved changes are visible to students shortly after refresh.</p><button type="button" onclick="loadProductAvailabilityAdmin()">↻ Refresh</button><div id="productAvailabilityRows" style="display:grid;gap:12px;margin:14px 0"></div><button type="button" onclick="saveProductAvailabilityAdmin()" style="background:#16a34a;color:white;padding:10px 16px;border-radius:10px">💾 Save Changes</button><div id="productAvailabilityMessage" style="margin-top:10px"></div></section>
+<script id="product-availability-admin-script">
+let productAvailabilityAdminItems=[];
+async function productAvailabilityAdminFetch(path,options={}){const r=await fetch('/api/admin'+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('adminToken'),...(options.headers||{})},cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.message||'Request failed');return d;}
+function renderProductAvailabilityAdmin(){const el=document.getElementById('productAvailabilityRows');const label={available:'Available / In Stock','out-of-stock':'Out of Stock','coming-soon':'Coming Soon'};el.innerHTML=productAvailabilityAdminItems.map((p,i)=>`<div style="border:1px solid var(--border,#ddd);padding:12px;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:center"><div><b>${p.name}</b><small style="display:block">Key: ${p.key}</small></div><div>Price: ₹${Number(p.price||0).toLocaleString('en-IN')}</div><label>Status<select onchange="productAvailabilityAdminItems[${i}].status=this.value" style="display:block;width:100%;padding:8px;margin-top:5px"><option value="available" ${p.status==='available'?'selected':''}>Available / In Stock</option><option value="coming-soon" ${p.status==='coming-soon'?'selected':''}>Coming Soon</option><option value="out-of-stock" ${p.status==='out-of-stock'?'selected':''}>Out of Stock</option></select></label><label><input type="checkbox" ${p.active!==false?'checked':''} onchange="productAvailabilityAdminItems[${i}].active=this.checked"> Product Active</label></div>`).join('');}
+async function loadProductAvailabilityAdmin(){try{const d=await productAvailabilityAdminFetch('/product-prices');productAvailabilityAdminItems=d.products||[];renderProductAvailabilityAdmin();document.getElementById('productAvailabilityMessage').textContent='Loaded product settings.';}catch(e){document.getElementById('productAvailabilityMessage').textContent='Load failed: '+e.message;}}
+async function saveProductAvailabilityAdmin(){try{const d=await productAvailabilityAdminFetch('/product-prices',{method:'PUT',body:JSON.stringify({products:productAvailabilityAdminItems})});productAvailabilityAdminItems=d.products||productAvailabilityAdminItems;renderProductAvailabilityAdmin();document.getElementById('productAvailabilityMessage').textContent='Saved. Student panel will update within 5 seconds.';}catch(e){document.getElementById('productAvailabilityMessage').textContent='Save failed: '+e.message;}}
+function openProductAvailabilityAdmin(){const sections=['adminSectionDashboard','adminSectionUsers','adminSectionWithdrawals','adminSectionDeleted','adminSectionCommand','adminSectionQuestions','adminSectionAdmins'];sections.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('admin-section-hidden');});document.querySelectorAll('.admin-main-menu button[data-admin-section]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.admin-main-menu button').forEach(b=>b.classList.remove('active'));const b=document.getElementById('productAvailabilityAdminBtn');if(b)b.classList.add('active');document.querySelectorAll('#productAvailabilityAdminSection').forEach(el=>el.style.display='block');loadProductAvailabilityAdmin();}
 </script>
-<script>
-let priceProducts=[];function priceEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function priceAdminFetch(path,opt={}){const r=await fetch('/api/admin'+path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('adminToken'),...(opt.headers||{})}});let d=await r.json();if(!r.ok||d.success===false)throw Error(d.message||'Failed');return d}
-function renderPriceProducts(){const box=document.getElementById('priceProductRows');box.innerHTML=priceProducts.map((p,i)=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;align-items:center;border:1px solid #ddd;padding:12px;border-radius:12px"><input placeholder="Product key" value="${priceEsc(p.key)}" onchange="priceProducts[${i}].key=this.value"><input placeholder="Product name" value="${priceEsc(p.name)}" onchange="priceProducts[${i}].name=this.value"><input type="number" min="0" step="0.01" value="${Number(p.price)||0}" onchange="priceProducts[${i}].price=Number(this.value)"><input placeholder="Image path / URL (optional)" value="${priceEsc(p.image||'')}" onchange="priceProducts[${i}].image=this.value;priceProducts[${i}].imageData=''"><label style="display:block"><b>Upload from device</b><input type="file" accept="image/png,image/jpeg,image/webp" onchange="priceUploadImage(${i},this)" style="display:block;max-width:100%"></label><div>${(p.imageData||p.image)?`<img src="${priceEsc(p.imageData||p.image)}" style="max-width:120px;max-height:100px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button type="button" onclick="priceProducts[${i}].imageData='';priceProducts[${i}].image='';renderPriceProducts()">Remove image</button>`:'No image selected'}</div><label style="display:block"><b>Availability for users</b><select onchange="priceProducts[${i}].status=this.value" style="display:block;width:100%;padding:8px;border-radius:8px"><option value="available" ${(p.status||'available')==='available'?'selected':''}>Available / In Stock</option><option value="coming-soon" ${p.status==='coming-soon'?'selected':''}>Coming Soon</option><option value="out-of-stock" ${p.status==='out-of-stock'?'selected':''}>Out of Stock</option></select></label><label><input type="checkbox" ${p.active!==false?'checked':''} onchange="priceProducts[${i}].active=this.checked"> Active</label><button onclick="priceProducts.splice(${i},1);renderPriceProducts()">Delete</button></div>`).join('');}
-function priceUploadImage(i,input){const f=input.files&&input.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)){alert('Only JPG, PNG or WebP images are allowed.');input.value='';return;}if(f.size>4*1024*1024){alert('Image must be 4 MB or smaller.');input.value='';return;}const reader=new FileReader();reader.onload=()=>{priceProducts[i].imageData=reader.result;priceProducts[i].image='';renderPriceProducts();};reader.onerror=()=>alert('Could not read image file.');reader.readAsDataURL(f);}
-async function loadProductPrices(){try{const d=await priceAdminFetch('/product-prices');priceProducts=d.products||[];renderPriceProducts();document.getElementById('priceAdminMsg').textContent='Loaded.'}catch(e){document.getElementById('priceAdminMsg').textContent=e.message}}
-function addPriceProductRow(){priceProducts.push({key:'product-'+(priceProducts.length+1),name:'New Product',price:0,image:'',status:'available',active:true});renderPriceProducts()}
-async function saveProductPrices(){try{const d=await priceAdminFetch('/product-prices',{method:'PUT',body:JSON.stringify({products:priceProducts})});priceProducts=d.products;renderPriceProducts();document.getElementById('priceAdminMsg').textContent='Saved successfully.'}catch(e){document.getElementById('priceAdminMsg').textContent='Save error: '+e.message}}
-loadProductPrices();</script>
-
 </body>
 
 </html><style id="command-center-mobile-card-fix">

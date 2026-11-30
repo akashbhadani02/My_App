@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/bookAuth");
 const User = require("../models/User");
-const { assertProductAvailable, getProductStatus } = require("../utils/productAvailability");
+const { availabilityMiddleware } = require("../utils/productAvailability");
 const TABLET_PRICE = 4999;
 router.get("/status", auth, async (req,res)=>{
   const user=await User.findById(req.user.id).select("tabletPurchase wallet").lean();
@@ -15,11 +15,9 @@ router.get("/status", auth, async (req,res)=>{
     tabletPurchase.deliveryStep = 1;
     tabletPurchase.deliveryStatus = tabletPurchase.deliveryStatus || "Order Approved";
   }
-  const productStatus = await getProductStatus("tablet");
-  res.json({success:true,productStatus,tabletPurchase,wallet:Number(user?.wallet||0),price:TABLET_PRICE});
+  res.json({success:true,tabletPurchase,wallet:Number(user?.wallet||0),price:TABLET_PRICE});
 });
-router.post("/request", auth, async (req,res)=>{
-  try { await assertProductAvailable("tablet"); } catch(e) { return res.status(e.status||409).json({success:false,message:e.message}); }
+router.post("/request", auth, availabilityMiddleware("tablet"), async (req,res)=>{
   const paymentReference=String(req.body?.paymentReference||"").trim();
   const paymentScreenshot=String(req.body?.paymentScreenshot||"").trim();
   const paymentScreenshotName=String(req.body?.paymentScreenshotName||"").trim().slice(0,120);
@@ -40,8 +38,8 @@ router.post("/request", auth, async (req,res)=>{
   user.tabletPurchase={status:"pending",price:TABLET_PRICE,paymentReference,paymentMethod:"UPI",paymentScreenshot,paymentScreenshotName,studentPhoto,studentMarksheet,shippingAddress,requestedAt:new Date(),approvedAt:null,finalDeliveryDate:null,adminNote:""};
   await user.save(); res.json({success:true,message:"Tablet order submitted. Admin will verify payment and contact you for dispatch.",status:"pending"});
 });
-router.post("/wallet-purchase", auth, async (req,res)=>{
-  try{ await assertProductAvailable("tablet");
+router.post("/wallet-purchase", auth, availabilityMiddleware("tablet"), async (req,res)=>{
+  try{
     const shippingAddress=String(req.body?.shippingAddress||"").trim().slice(0,1000);
     const studentPhoto=String(req.body?.studentPhoto||"").trim();
     const studentMarksheet=String(req.body?.studentMarksheet||"").trim();

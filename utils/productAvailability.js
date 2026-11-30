@@ -1,19 +1,4 @@
-const ProductPrice = require('../models/ProductPrice');
-async function getProductStatus(key) {
-  try {
-    const doc = await ProductPrice.findOne().lean();
-    const product = doc?.products?.find(p => String(p.key).toLowerCase() === key);
-    if (product && product.active === false) return 'out-of-stock';
-    return product?.status || 'available';
-  } catch (_) { return 'available'; }
-}
-async function assertProductAvailable(key) {
-  const status = await getProductStatus(key);
-  if (status !== 'available') {
-    const label = status === 'coming-soon' ? 'Coming Soon' : 'Out of Stock';
-    const error = new Error(`${label}: this product is not available for purchase right now.`);
-    error.status = 409;
-    throw error;
-  }
-}
-module.exports = { getProductStatus, assertProductAvailable };
+const ProductPrice=require("../models/ProductPrice");
+async function getProductStatus(key){try{const doc=await ProductPrice.findOne().lean();const p=doc?.products?.find(x=>String(x.key||"").toLowerCase()===String(key).toLowerCase());if(p?.active===false)return "out-of-stock";return p?.status||"available";}catch(e){console.error("Product status lookup failed:",e.message);return "out-of-stock";}}
+function availabilityMiddleware(key){return async(req,res,next)=>{try{const status=await getProductStatus(key);if(status!=="available"){const label=status==="coming-soon"?"Coming Soon":"Out of Stock";return res.status(409).json({success:false,message:`${label}: this product is not available for purchase right now.`,productStatus:status});}next();}catch(e){next(e);}}}
+module.exports={getProductStatus,availabilityMiddleware};
