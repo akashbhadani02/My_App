@@ -1,0 +1,29 @@
+EARN APP — VERCEL FAST ORIGIN TRANSFER OPTIMIZATION
+
+WHAT CHANGED
+- Static files in /public are built as static assets and served from Vercel CDN.
+- Only /api/*, /manifest.webmanifest and /admin routes are sent to the Node.js function.
+- Static assets receive a 1-day browser/CDN cache with stale-while-revalidate.
+- HTML and service worker remain no-cache so app updates can be picked up.
+- The private book-assets folder is included in the API function bundle; it is not routed as a public static folder.
+- Removed node_modules, .git metadata, and .env secrets from this deployment ZIP.
+
+DEPLOY STEPS
+1. Extract this ZIP. The project root is the folder containing package.json, server.js, api/, public/, routes/, models/, and vercel.json.
+2. Push the contents of that folder to the SAME GitHub repository connected to Vercel (replace the old project files). Do not upload the ZIP itself as a website.
+3. In Vercel > Project > Settings > General, set Root Directory to the folder containing package.json (normally ./ if package.json is at repository root).
+4. In Vercel > Settings > Environment Variables, add the same values that were in your old .env file. Do not commit .env to GitHub.
+5. Ensure the MongoDB Atlas Network Access and database user are still valid.
+6. Redeploy from Vercel > Deployments.
+7. Open /api/health and test login, quiz, wallet, admin, and book access.
+
+ENVIRONMENT VARIABLE NAMES FOUND IN THE UPLOADED .env
+- MONGODB_URI
+- PORT
+- JWT_SECRET
+- VAPID_PUBLIC_KEY
+- VAPID_PRIVATE_KEY
+- VAPID_SUBJECT
+
+IMPORTANT
+This routing change reduces origin transfer caused by serving static files through Express/Node. It cannot by itself guarantee that a Vercel account pause is lifted. If the project is already paused because the plan's Fast Origin Transfer quota is exhausted, wait for the quota reset or follow Vercel's dashboard upgrade/support options. API responses and private PDF range requests can still consume origin transfer; inspect the Vercel Usage breakdown after redeployment.

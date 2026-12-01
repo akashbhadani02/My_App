@@ -1641,6 +1641,19 @@ body{background:radial-gradient(circle at 10% 0%,#dfe7ff 0,transparent 30%),radi
 @media(max-width:420px){#dashboard .dashboard-topbar,#dashboard h2,#dashboard .wallet-box,.ad-welcome,.ad-main{margin-left:0;margin-right:0}#dashboard .dashboard-topbar{padding-left:16px;padding-right:16px}#dashboard h2{padding-left:16px}.ad-welcome{padding:0 16px}.ad-main{padding:18px 16px 24px}.ad-actions{gap:8px}.ad-action{padding:13px 7px}.ad-days{gap:4px}.ad-day{height:25px;font-size:9px}}
 </style>
 
+<style id="aducate-main-product-grid">
+#dashboard .aducate-products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px}
+#dashboard .aducate-products-grid .product-card-item{margin:0!important;min-width:0}
+#dashboard .aducate-products-grid .product-card-item>div{display:flex;align-items:flex-start;gap:12px;flex-wrap:nowrap!important}
+#dashboard .aducate-products-grid .ad-book-cover{width:100px;height:130px;flex:0 0 100px}
+#dashboard .aducate-products-grid .ad-book-cover img{object-fit:contain!important;object-position:center!important}
+#dashboard .aducate-products-grid .product-card-item>div>div:nth-child(2){flex:1;min-width:0}
+#dashboard .aducate-products-grid .product-card-item h3{font-size:16px;line-height:1.35}
+#dashboard .aducate-products-grid .ad-book-price{font-size:20px;white-space:nowrap}
+#dashboard .aducate-products-grid .ad-book-buy{width:100%;padding:10px 8px;font-size:13px}
+@media(max-width:900px){#dashboard .aducate-products-grid{grid-template-columns:1fr}}
+@media(max-width:520px){#dashboard .aducate-products-grid .ad-book-cover{width:84px;height:112px;flex-basis:84px}#dashboard .aducate-products-grid .product-card-item>div{gap:10px}#dashboard .aducate-products-grid .product-card-item h3{font-size:14px}}
+</style>
 <style id="aducate-book-dashboard-style">
 .ad-book-card{background:linear-gradient(135deg,#ffffff,#f5f3ff)!important;border:1px solid #e9ddff!important}
 /* Product availability badges */
@@ -2279,6 +2292,10 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
             <small>Total Balance</small>
             <span class="wallet-val">₹<span id="wallet">0.00</span></span>
         </div>
+        <section id="adminManagedProducts" class="ad-card" style="margin:14px 0 18px;padding:16px;border:1px solid var(--ad-border,#dbeafe);border-radius:16px">
+          <div class="ad-section-title"><h3>🛍️ Products & Offers</h3><span>Updated by Admin</span></div>
+          <div id="adminManagedProductsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px"><p style="color:#64748b">Products are being prepared…</p></div>
+        </section>
 
         <button id="walletTransferToggleBtn" type="button" onclick="toggleWalletTransferPanel()" aria-expanded="false" aria-controls="walletTransferPanel" style="width:100%;margin:12px 0 4px;padding:13px 16px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.18)">💸 Wallet Transfer (5% ચાર્જ) <span id="walletTransferToggleIcon">＋</span></button>
 
@@ -2324,43 +2341,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 <button class="ad-addon-card" type="button" onclick="openAducateAddons('challenge')"><span class="ad-addon-icon">🔥</span><span><strong>Daily Challenge</strong><small>Complete 10 activities & claim ₹1</small></span><b>›</b></button>
             </div>
 
-            <div class="ad-card ad-book-card" style="margin-bottom:18px;position:relative;overflow:hidden;">
-                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                    <div class="ad-book-cover"><img src="/book.jpeg" alt="Aducate English All in One Book"></div>
-                    <div style="flex:1;min-width:210px;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <h3 style="margin:0">📖 Aducate English Book</h3><span class="ad-book-price">₹499</span>
-                        </div>
-                        <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Grammar, vocabulary, speaking practice and everyday English in one complete book.</p>
-                        <span class="ad-stock-badge ad-stock-available">● Available</span>
-                        <button type="button" class="ad-book-buy" onclick="openBookPurchase()">🛒 Purchase Book</button>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="ad-card ad-book-card" style="margin-bottom:18px;position:relative;overflow:hidden;">
-              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                <div class="ad-book-cover ad-product-image"><img src="./tablet-aducate.png" alt="Aducate Tablet" loading="lazy"></div>
-                <div style="flex:1;min-width:210px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0">📱 Aducate Tablet</h3><span class="ad-book-price">₹4,999</span></div>
-                  <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Physical Android tablet delivered to your address. Pay securely using your Wallet or UPI. UPI orders are verified by Admin before dispatch.</p>
-                  <span class="ad-stock-badge ad-stock-available">● Available</span>
-                  <button type="button" class="ad-book-buy" onclick="openTabletPurchase()">🛒 Purchase Tablet</button>
-                </div>
-              </div>
-            </div>
-
-
-            <div class="ad-card ad-book-card" style="margin-bottom:18px;position:relative;overflow:hidden;">
-              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                <div class="ad-book-cover ad-product-image"><img src="./laptop-aducate.jpg" alt="Aducate Laptop" loading="lazy"></div>
-                <div style="flex:1;min-width:210px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0">💻 Aducate Laptop</h3><span class="ad-book-price">₹65,000</span></div>
-                  <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Laptop delivered to your address. Pay using Wallet or UPI.</p><span class="ad-stock-badge ad-stock-available">● Available</span><button type="button" class="ad-book-buy" onclick="openLaptopPurchase()">🛒 Purchase Laptop</button>
-                </div>
-              </div>
-            </div>
+            <!-- Product cards removed from the main dashboard. Purchase dialogs and handlers remain available. -->
 
             <div class="ad-grid">
                 <div>
@@ -2588,7 +2569,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                     if (permission === "denied") {
                         throw new Error("NOTIFICATION_BLOCKED");
                     }
-                    permission = await Notification.requestPermission();
+                    permission = Notification.permission;
                 }
 
                 if (permission !== "granted") {
@@ -2867,7 +2848,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
             if (!token || document.hidden) return;
             stopPresence();
             sendPresenceHeartbeat();
-            presenceTimer = setInterval(sendPresenceHeartbeat, 1000);
+            presenceTimer = setInterval(sendPresenceHeartbeat, 5000);
         }
 
         document.addEventListener("visibilitychange", () => {
@@ -4160,7 +4141,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 throw new Error("Notifications Block છે. Browser settingsમાં આ site માટે Notifications → Allow કરો.");
             }
             if(permission!=="granted"){
-                permission=await Notification.requestPermission();
+                permission=Notification.permission;
             }
             if(permission!=="granted"){
                 throw new Error("Notifications માટે Allow પસંદ કરવું જરૂરી છે.");
@@ -4353,7 +4334,7 @@ function showTabletOrderProcessingPopup(){const pop=document.getElementById('tab
 function showTabletOrderSuccessPopup(){const pop=document.getElementById('tabletOrderSuccessPopup');if(!pop)return;clearTimeout(tabletOrderPopupTimer);document.getElementById('tabletOrderPopupTitle').textContent='Order Submitted Successfully!';document.getElementById('tabletOrderPopupTitle').style.color='#15803d';document.getElementById('tabletOrderPopupMessage').textContent='Waiting for Admin Approval...';pop.style.display='flex';tabletOrderPopupTimer=setTimeout(()=>{pop.style.display='none';},1000);}
 function hideTabletOrderPopup(){clearTimeout(tabletOrderPopupTimer);const pop=document.getElementById('tabletOrderSuccessPopup');if(pop)pop.style.display='none';}
 async function tabletApi(path,options={}){const token=localStorage.getItem('token');const r=await fetch('/api/tablet'+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(options.headers||{})}});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.message||'Request failed');return d;}
-async function openTabletPurchase(){const m=document.getElementById('tabletPurchaseModal');m.classList.add('show');document.getElementById('tabletPurchaseStatus').textContent='';document.getElementById('tabletWalletBtn').disabled=false;document.getElementById('tabletUpiSubmit').disabled=false;document.getElementById('tabletUpiSubmit').textContent='Send UPI Order';try{const d=await tabletApi('/status');document.getElementById('tabletWalletInfo').textContent='Your wallet balance: ₹'+Number(d.wallet).toFixed(2);const p=d.tabletPurchase||{};if(p.status==='pending'||p.status==='approved'){let msg=p.status==='pending'?'⏳ Your tablet order is pending admin verification / confirmation.':'✅ Your tablet order is approved.';if(p.finalDeliveryDate){const dt=new Date(p.finalDeliveryDate);msg+='\n📦 Expected delivery date: '+dt.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}else if(p.status==='approved'){msg+='\n📦 Delivery date will be updated by Admin.';}const statusBox=document.getElementById('tabletPurchaseStatus');statusBox.style.whiteSpace='pre-line';statusBox.textContent=msg;if(p.status==='approved'){const stages=['Order Approved','Processing','In Transit','Out for Delivery','Delivered'],current=Number(p.deliveryStep)||1,failed=p.deliveryStatus==='Delivery Failed';const wrap=document.createElement('div');wrap.style.cssText='margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;color:#172033;white-space:normal';const heading=document.createElement('b');heading.textContent='📦 Tablet Delivery Tracking';wrap.appendChild(heading);stages.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:9px;align-items:center;margin:10px 0;font-size:13px';const dot=document.createElement('span');dot.textContent=(i+1<=current?'✓':'○');dot.style.cssText='font-size:18px;font-weight:900;color:'+(i+1<=current?'#16a34a':'#94a3b8');const label=document.createElement('span');label.textContent=(i+1)+'. '+name;label.style.fontWeight=i+1===current?'900':'600';row.append(dot,label);wrap.appendChild(row)});const currentText=document.createElement('p');currentText.style.cssText='margin:10px 0 4px;font-weight:800;color:'+(failed?'#b91c1c':'#1d4ed8');currentText.textContent=failed?'⚠️ Delivery Failed':('Current status: '+(p.deliveryStatus||stages[current-1]));wrap.appendChild(currentText);if(p.deliveryNote){const note=document.createElement('p');note.textContent='Admin update: '+p.deliveryNote;note.style.margin='5px 0';wrap.appendChild(note)}if(failed&&p.deliveryReason){const reason=document.createElement('p');reason.textContent='Reason: '+p.deliveryReason;reason.style.cssText='margin:5px 0;color:#b91c1c;font-weight:700';wrap.appendChild(reason)}if(p.deliveryUpdatedAt){const updated=document.createElement('small');updated.textContent='Last updated: '+new Date(p.deliveryUpdatedAt).toLocaleString('en-IN');wrap.appendChild(updated)}statusBox.appendChild(wrap)}document.getElementById('tabletWalletBtn').disabled=true;document.getElementById('tabletUpiSubmit').disabled=true;}}catch(e){document.getElementById('tabletPurchaseStatus').textContent='❌ '+e.message;}}
+async function openTabletPurchase(){if(typeof productAvailabilityCheck==="function"&&!productAvailabilityCheck("tablet"))return;const m=document.getElementById('tabletPurchaseModal');m.classList.add('show');document.getElementById('tabletPurchaseStatus').textContent='';document.getElementById('tabletWalletBtn').disabled=false;document.getElementById('tabletUpiSubmit').disabled=false;document.getElementById('tabletUpiSubmit').textContent='Send UPI Order';try{const d=await tabletApi('/status');const currentPrice=Number(d.price||4999),priceText='₹'+currentPrice.toLocaleString('en-IN');const tabletModal=document.getElementById('tabletPurchaseModal');if(d.product?.name)document.getElementById('tabletTitle').textContent='📱 '+d.product.name;if(d.product?.image){const img=tabletModal.querySelector('img');if(img)img.src=d.product.image;}tabletModal.querySelector('.book-price').textContent=priceText;document.getElementById('tabletWalletBtn').textContent='💰 Buy with Wallet '+priceText;const tabletUpi=tabletModal.querySelector('.book-upi-btn');tabletUpi.href=tabletUpi.href.replace(/am=[^&]*/, 'am='+currentPrice.toFixed(2));tabletUpi.textContent='📲 Open UPI App • Pay '+priceText;tabletModal.querySelector('p[style*="font-size:12px"]').textContent='Scan QR and pay exactly '+priceText;document.getElementById('tabletWalletInfo').textContent='Your wallet balance: ₹'+Number(d.wallet).toFixed(2);const p=d.tabletPurchase||{};if(p.status==='pending'||p.status==='approved'){let msg=p.status==='pending'?'⏳ Your tablet order is pending admin verification / confirmation.':'✅ Your tablet order is approved.';if(p.finalDeliveryDate){const dt=new Date(p.finalDeliveryDate);msg+='\n📦 Expected delivery date: '+dt.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}else if(p.status==='approved'){msg+='\n📦 Delivery date will be updated by Admin.';}const statusBox=document.getElementById('tabletPurchaseStatus');statusBox.style.whiteSpace='pre-line';statusBox.textContent=msg;if(p.status==='approved'){const stages=['Order Approved','Processing','In Transit','Out for Delivery','Delivered'],current=Number(p.deliveryStep)||1,failed=p.deliveryStatus==='Delivery Failed';const wrap=document.createElement('div');wrap.style.cssText='margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;color:#172033;white-space:normal';const heading=document.createElement('b');heading.textContent='📦 Tablet Delivery Tracking';wrap.appendChild(heading);stages.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:9px;align-items:center;margin:10px 0;font-size:13px';const dot=document.createElement('span');dot.textContent=(i+1<=current?'✓':'○');dot.style.cssText='font-size:18px;font-weight:900;color:'+(i+1<=current?'#16a34a':'#94a3b8');const label=document.createElement('span');label.textContent=(i+1)+'. '+name;label.style.fontWeight=i+1===current?'900':'600';row.append(dot,label);wrap.appendChild(row)});const currentText=document.createElement('p');currentText.style.cssText='margin:10px 0 4px;font-weight:800;color:'+(failed?'#b91c1c':'#1d4ed8');currentText.textContent=failed?'⚠️ Delivery Failed':('Current status: '+(p.deliveryStatus||stages[current-1]));wrap.appendChild(currentText);if(p.deliveryNote){const note=document.createElement('p');note.textContent='Admin update: '+p.deliveryNote;note.style.margin='5px 0';wrap.appendChild(note)}if(failed&&p.deliveryReason){const reason=document.createElement('p');reason.textContent='Reason: '+p.deliveryReason;reason.style.cssText='margin:5px 0;color:#b91c1c;font-weight:700';wrap.appendChild(reason)}if(p.deliveryUpdatedAt){const updated=document.createElement('small');updated.textContent='Last updated: '+new Date(p.deliveryUpdatedAt).toLocaleString('en-IN');wrap.appendChild(updated)}statusBox.appendChild(wrap)}document.getElementById('tabletWalletBtn').disabled=true;document.getElementById('tabletUpiSubmit').disabled=true;}}catch(e){document.getElementById('tabletPurchaseStatus').textContent='❌ '+e.message;}}
 function closeTabletPurchase(){document.getElementById('tabletPurchaseModal').classList.remove('show')}
 async function readTabletStudentPhoto(){
   const file=document.getElementById("tabletStudentPhoto")?.files?.[0];
@@ -4426,7 +4407,7 @@ function showLaptopOrderProcessingPopup(){const pop=document.getElementById('lap
 function showLaptopOrderSuccessPopup(){const pop=document.getElementById('laptopOrderSuccessPopup');if(!pop)return;clearTimeout(laptopOrderPopupTimer);document.getElementById('laptopOrderPopupTitle').textContent='Order Submitted Successfully!';document.getElementById('laptopOrderPopupTitle').style.color='#15803d';document.getElementById('laptopOrderPopupMessage').textContent='Waiting for Admin Approval...';pop.style.display='flex';laptopOrderPopupTimer=setTimeout(()=>{pop.style.display='none';},1000);}
 function hideLaptopOrderPopup(){clearTimeout(laptopOrderPopupTimer);const pop=document.getElementById('laptopOrderSuccessPopup');if(pop)pop.style.display='none';}
 async function laptopApi(path,options={}){const token=localStorage.getItem('token');const r=await fetch('/api/laptop'+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(options.headers||{})}});const d=await r.json();if(!r.ok||d.success===false)throw new Error(d.message||'Request failed');return d;}
-async function openLaptopPurchase(){const m=document.getElementById('laptopPurchaseModal');m.classList.add('show');document.getElementById('laptopPurchaseStatus').textContent='';document.getElementById('laptopWalletBtn').disabled=false;document.getElementById('laptopUpiSubmit').disabled=false;document.getElementById('laptopUpiSubmit').textContent='Send UPI Order';try{const d=await laptopApi('/status');document.getElementById('laptopWalletInfo').textContent='Your wallet balance: ₹'+Number(d.wallet).toFixed(2);const p=d.laptopPurchase||{};if(p.status==='pending'||p.status==='approved'){let msg=p.status==='pending'?'⏳ Your laptop order is pending admin verification / confirmation.':'✅ Your laptop order is approved.';if(p.finalDeliveryDate){const dt=new Date(p.finalDeliveryDate);msg+='\n📦 Expected delivery date: '+dt.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}else if(p.status==='approved'){msg+='\n📦 Delivery date will be updated by Admin.';}const statusBox=document.getElementById('laptopPurchaseStatus');statusBox.style.whiteSpace='pre-line';statusBox.textContent=msg;if(p.status==='approved'){const stages=['Order Approved','Processing','In Transit','Out for Delivery','Delivered'],current=Number(p.deliveryStep)||1,failed=p.deliveryStatus==='Delivery Failed';const wrap=document.createElement('div');wrap.style.cssText='margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;color:#172033;white-space:normal';const heading=document.createElement('b');heading.textContent='📦 Laptop Delivery Tracking';wrap.appendChild(heading);stages.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:9px;align-items:center;margin:10px 0;font-size:13px';const dot=document.createElement('span');dot.textContent=(i+1<=current?'✓':'○');dot.style.cssText='font-size:18px;font-weight:900;color:'+(i+1<=current?'#16a34a':'#94a3b8');const label=document.createElement('span');label.textContent=(i+1)+'. '+name;label.style.fontWeight=i+1===current?'900':'600';row.append(dot,label);wrap.appendChild(row)});const currentText=document.createElement('p');currentText.style.cssText='margin:10px 0 4px;font-weight:800;color:'+(failed?'#b91c1c':'#1d4ed8');currentText.textContent=failed?'⚠️ Delivery Failed':('Current status: '+(p.deliveryStatus||stages[current-1]));wrap.appendChild(currentText);if(p.deliveryNote){const note=document.createElement('p');note.textContent='Admin update: '+p.deliveryNote;note.style.margin='5px 0';wrap.appendChild(note)}if(failed&&p.deliveryReason){const reason=document.createElement('p');reason.textContent='Reason: '+p.deliveryReason;reason.style.cssText='margin:5px 0;color:#b91c1c;font-weight:700';wrap.appendChild(reason)}if(p.deliveryUpdatedAt){const updated=document.createElement('small');updated.textContent='Last updated: '+new Date(p.deliveryUpdatedAt).toLocaleString('en-IN');wrap.appendChild(updated)}statusBox.appendChild(wrap)}document.getElementById('laptopWalletBtn').disabled=true;document.getElementById('laptopUpiSubmit').disabled=true;}}catch(e){document.getElementById('laptopPurchaseStatus').textContent='❌ '+e.message;}}
+async function openLaptopPurchase(){if(typeof productAvailabilityCheck==="function"&&!productAvailabilityCheck("laptop"))return;const m=document.getElementById('laptopPurchaseModal');m.classList.add('show');document.getElementById('laptopPurchaseStatus').textContent='';document.getElementById('laptopWalletBtn').disabled=false;document.getElementById('laptopUpiSubmit').disabled=false;document.getElementById('laptopUpiSubmit').textContent='Send UPI Order';try{const d=await laptopApi('/status');const currentPrice=Number(d.price||65000),priceText='₹'+currentPrice.toLocaleString('en-IN');const laptopModal=document.getElementById('laptopPurchaseModal');if(d.product?.name)document.getElementById('laptopTitle').textContent='💻 '+d.product.name;if(d.product?.image){const img=laptopModal.querySelector('img');if(img)img.src=d.product.image;}laptopModal.querySelector('.book-price').textContent=priceText;document.getElementById('laptopWalletBtn').textContent='💰 Buy with Wallet '+priceText;const laptopUpi=laptopModal.querySelector('.book-upi-btn');laptopUpi.href=laptopUpi.href.replace(/am=[^&]*/, 'am='+currentPrice.toFixed(2));laptopUpi.textContent='📲 Open UPI App • Pay '+priceText;laptopModal.querySelector('p[style*="font-size:12px"]').textContent='Scan QR and pay exactly '+priceText;document.getElementById('laptopWalletInfo').textContent='Your wallet balance: ₹'+Number(d.wallet).toFixed(2);const p=d.laptopPurchase||{};if(p.status==='pending'||p.status==='approved'){let msg=p.status==='pending'?'⏳ Your laptop order is pending admin verification / confirmation.':'✅ Your laptop order is approved.';if(p.finalDeliveryDate){const dt=new Date(p.finalDeliveryDate);msg+='\n📦 Expected delivery date: '+dt.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});}else if(p.status==='approved'){msg+='\n📦 Delivery date will be updated by Admin.';}const statusBox=document.getElementById('laptopPurchaseStatus');statusBox.style.whiteSpace='pre-line';statusBox.textContent=msg;if(p.status==='approved'){const stages=['Order Approved','Processing','In Transit','Out for Delivery','Delivered'],current=Number(p.deliveryStep)||1,failed=p.deliveryStatus==='Delivery Failed';const wrap=document.createElement('div');wrap.style.cssText='margin-top:14px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;color:#172033;white-space:normal';const heading=document.createElement('b');heading.textContent='📦 Laptop Delivery Tracking';wrap.appendChild(heading);stages.forEach((name,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:9px;align-items:center;margin:10px 0;font-size:13px';const dot=document.createElement('span');dot.textContent=(i+1<=current?'✓':'○');dot.style.cssText='font-size:18px;font-weight:900;color:'+(i+1<=current?'#16a34a':'#94a3b8');const label=document.createElement('span');label.textContent=(i+1)+'. '+name;label.style.fontWeight=i+1===current?'900':'600';row.append(dot,label);wrap.appendChild(row)});const currentText=document.createElement('p');currentText.style.cssText='margin:10px 0 4px;font-weight:800;color:'+(failed?'#b91c1c':'#1d4ed8');currentText.textContent=failed?'⚠️ Delivery Failed':('Current status: '+(p.deliveryStatus||stages[current-1]));wrap.appendChild(currentText);if(p.deliveryNote){const note=document.createElement('p');note.textContent='Admin update: '+p.deliveryNote;note.style.margin='5px 0';wrap.appendChild(note)}if(failed&&p.deliveryReason){const reason=document.createElement('p');reason.textContent='Reason: '+p.deliveryReason;reason.style.cssText='margin:5px 0;color:#b91c1c;font-weight:700';wrap.appendChild(reason)}if(p.deliveryUpdatedAt){const updated=document.createElement('small');updated.textContent='Last updated: '+new Date(p.deliveryUpdatedAt).toLocaleString('en-IN');wrap.appendChild(updated)}statusBox.appendChild(wrap)}document.getElementById('laptopWalletBtn').disabled=true;document.getElementById('laptopUpiSubmit').disabled=true;}}catch(e){document.getElementById('laptopPurchaseStatus').textContent='❌ '+e.message;}}
 function closeLaptopPurchase(){document.getElementById('laptopPurchaseModal').classList.remove('show')}
 async function readLaptopStudentPhoto(){
   const file=document.getElementById("laptopStudentPhoto")?.files?.[0];
@@ -4557,10 +4538,11 @@ async function copyBookUpi(){
   try{await navigator.clipboard.writeText(upi);document.getElementById('bookPurchaseStatus').textContent='✅ UPI ID copied: '+upi;}catch(e){document.getElementById('bookPurchaseStatus').textContent='UPI ID: '+upi;}
 }
 async function openBookPurchase(){
+  if(typeof productAvailabilityCheck==="function"&&!productAvailabilityCheck("book"))return;
   const modal=document.getElementById("bookPurchaseModal"), status=document.getElementById("bookPurchaseStatus"), btn=document.getElementById("bookRequestBtn"), input=document.getElementById("bookPaymentReference"), walletBtn=document.getElementById("bookWalletBtn");
   modal.classList.add("show"); status.textContent="Checking access..."; input.style.display="block"; btn.style.display="block"; if(walletBtn) walletBtn.style.display="block";
   try{
-    const d=await bookApi("/status"); const b=d.bookPurchase||{};
+    const d=await bookApi("/status"); const b=d.bookPurchase||{}; const price=Number(d.price||b.price||499); if(d.product?.name){const title=modal.querySelector('h3');if(title)title.textContent='📖 '+d.product.name;} const priceText='₹'+price.toLocaleString('en-IN'); const priceBox=modal.querySelector('.book-price');if(priceBox)priceBox.textContent=priceText;const upiLink=modal.querySelector('.book-upi-btn');if(upiLink){upiLink.href=upiLink.href.replace(/am=[^&]*/, 'am='+price.toFixed(2));upiLink.textContent='Open UPI App • Pay '+priceText;}modal.querySelectorAll('.book-pay-caption').forEach(el=>{if(el.textContent.includes('exactly'))el.textContent='Scan this QR to pay exactly '+priceText;});const proof=modal.querySelector('.book-proof-note');if(proof)proof.innerHTML='📸 <b>Payment screenshot ફરજિયાત છે.</b> '+priceText+' payment કર્યા પછી UTR સાથે payment screenshot upload કરો. Admin screenshot + UTR verify કર્યા પછી book access મળશે.';
     if(b.status==="approved" && b.access===true){ modal.classList.remove("show"); await openBookReader(); return; }
     else if(b.status==="approved" && b.access!==true){
       // Keep admin access controls private: show no access-disabled message to the student.
@@ -5016,8 +4998,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
       const ap=Math.max(0,Number(p.dailyActivities?.progress||0)); const ar=document.getElementById('adActivityRing'); if(ar){ const adeg=Math.min(1,ap/10)*360; ar.style.background=`conic-gradient(#06b6d4 ${adeg}deg,#e0f2fe ${adeg}deg)`; ar.setAttribute('data-label',String(ap)); } setText('adActivityText',`${ap} activities completed today.`); renderDays(p.streak||0);
     }catch(e){renderDays(0)}
   }
-  window.addEventListener('load',()=>setTimeout(loadModern,500));
-  window.addEventListener('DOMContentLoaded',()=>setTimeout(loadModern,300));
+  window.addEventListener('DOMContentLoaded',loadModern,{once:true});
   window.refreshAducateModernDashboard=loadModern;
 })();
 </script>
@@ -5052,7 +5033,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
   }
   window.addEventListener('DOMContentLoaded',()=>{showCompleteDashboard();setTimeout(showCompleteDashboard,300);setTimeout(showCompleteDashboard,1000);});
   window.addEventListener('load',()=>{showCompleteDashboard();setTimeout(showCompleteDashboard,500);});
-  setInterval(showCompleteDashboard,1500);
+  // Avoid repeatedly forcing styles every 1.5 seconds; restore visibility only on lifecycle events.
   window.showCompleteDashboard=showCompleteDashboard;
 })();
 </script>
@@ -5167,7 +5148,65 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
 // Out of Stock -> ad-stock-out / "● Out of Stock"
 // Coming Soon -> ad-stock-coming / "● Coming Soon"
 </script>
-\n</body>
+\n
+
+<style id="student-product-availability-styles">
+.student-product-status{display:inline-flex;align-items:center;margin:7px 0;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;}
+.student-product-status.available{background:#dcfce7;color:#166534}.student-product-status.out-of-stock{background:#fee2e2;color:#991b1b}.student-product-status.coming-soon{background:#fef3c7;color:#92400e}
+.ad-book-buy.product-unavailable{opacity:.65!important;cursor:not-allowed!important}
+</style>
+<script id="student-product-availability-sync">
+function managedProductEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openManagedProductDetails(productKey){const p=(window.__studentManagedProducts||[]).find(x=>String(x.key)===String(productKey));if(!p)return;let modal=document.getElementById('studentManagedProductDetailsModal');if(!modal){modal=document.createElement('div');modal.id='studentManagedProductDetailsModal';modal.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:10080;display:flex;align-items:center;justify-content:center;padding:14px;';modal.innerHTML='<div style="width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.3);position:relative"><button onclick="document.getElementById(\'studentManagedProductDetailsModal\').remove()" style="position:absolute;right:12px;top:10px;border:0;background:#f1f5f9;border-radius:50%;width:36px;height:36px;font-size:22px">×</button><div id="studentManagedProductDetailsContent"></div></div>';modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});document.body.appendChild(modal);}const esc=managedProductEscape;const status=p.status||'available',label=status==='coming-soon'?'Coming Soon':status==='out-of-stock'?'Out of Stock':'Available';const image=p.imageData||p.image||'';const features=String(p.features||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);document.getElementById('studentManagedProductDetailsContent').innerHTML=`<div style="padding:24px 4px 0"><img src="${esc(image)}" alt="${esc(p.name)}" style="width:100%;max-height:230px;object-fit:contain;background:#f8fafc;border-radius:12px" onerror="this.style.display='none'"><h2 style="margin:14px 0 5px;color:#172033">${esc(p.name)}</h2><div style="font-size:26px;font-weight:900;color:#4f46e5;margin:5px 0">₹${Number(p.price||0).toLocaleString('en-IN')}</div><span class="student-product-status ${esc(status)}">${esc(label)}</span><h3 style="margin:15px 0 6px">About this product</h3><p style="white-space:pre-wrap;color:#475569;line-height:1.6">${esc(p.description||'Product information will be updated by Admin soon.')}</p>${features.length?'<h3 style="margin:15px 0 6px">Features / What is included</h3><ul style="padding-left:22px;color:#475569;line-height:1.7">'+features.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>':''}<div style="margin-top:16px;padding:12px;background:#f8fafc;border-radius:12px;color:#475569;font-size:13px">Status: ${esc(label)}. Purchase requests for extra products are currently handled by Admin.</div><button type="button" onclick="alert(\'Please contact your Admin to request purchase of this product.\')" ${status!=='available'?'disabled':''} style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:11px;background:${status==='available'?'#4f46e5':'#cbd5e1'};color:white;font-weight:800">${status==='available'?'🛒 Request Purchase':'Not Available'}</button></div>`;modal.style.display='flex';}
+function renderAdminManagedStudentProducts(products){
+ const grid=document.getElementById('adminManagedProductsGrid');if(!grid)return;
+ const extras=(products||[]).filter(p=>p.active!==false&&!['book','tablet','laptop'].includes(String(p.key||'').toLowerCase()));window.__studentManagedProducts=extras;grid.dataset.loaded='1';
+ if(!extras.length){grid.innerHTML='<p style="color:#64748b;margin:0">હાલમાં કોઈ વધારાના products નથી.</p>';return;}
+ grid.innerHTML=extras.map(p=>{const status=p.status||'available',label=status==='coming-soon'?'Coming Soon':status==='out-of-stock'?'Out of Stock':'Available';const image=p.imageData||p.image||'';return `<article style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;min-width:0"><img src="${managedProductEscape(image)}" alt="${managedProductEscape(p.name)}" style="width:100%;height:125px;object-fit:contain" onerror="this.style.display='none'"><h4 style="margin:8px 0 4px">${managedProductEscape(p.name)}</h4><b style="font-size:19px">₹${Number(p.price||0).toLocaleString('en-IN')}</b><p style="margin:6px 0;color:#64748b;font-size:12px">${label}</p><button type="button" onclick="openManagedProductDetails('${managedProductEscape(p.key)}')" style="width:100%;padding:9px;border:0;border-radius:9px;background:#4f46e5;color:#fff;font-weight:800">View Details</button></article>`;}).join('');
+}
+function syncManagedCoreProducts(products){
+ const byKey=new Map((products||[]).map(p=>[String(p.key||'').toLowerCase(),p]));
+ ['book','tablet','laptop'].forEach(key=>{const fn='open'+key.charAt(0).toUpperCase()+key.slice(1)+'Purchase';const cards=[...document.querySelectorAll('#dashboard .ad-book-card')];const card=cards.find(c=>c.querySelector(`[onclick*="${fn}"]`));if(!card)return;const product=byKey.get(key);card.style.display=(!product||product.active===false)?'none':'';if(!product||product.active===false)return;const h=card.querySelector('h3');if(h&&product.name)h.textContent=product.name;const price=card.querySelector('.ad-book-price');if(price)price.textContent='₹'+Number(product.price||0).toLocaleString('en-IN');const img=card.querySelector('img');if(img&&(product.imageData||product.image))img.src=product.imageData||product.image;});
+}
+
+(function(){
+  const state={book:'available',tablet:'available',laptop:'available'};
+  const names={book:'Book',tablet:'Tablet',laptop:'Laptop'};
+  const labels={available:'🟢 Available','out-of-stock':'🔴 Out of Stock','coming-soon':'🟡 Coming Soon'};
+  function apply(){
+    document.querySelectorAll('#dashboard .ad-book-card').forEach(card=>{
+      const btn=card.querySelector('.ad-book-buy'); if(!btn)return;
+      const match=(btn.getAttribute('onclick')||'').match(/open(Book|Tablet|Laptop)Purchase/); if(!match)return;
+      const key=match[1].toLowerCase(), status=state[key]||'available';
+      // Ensure one status label only: remove legacy hard-coded stock badges.
+      card.querySelectorAll('.ad-stock-badge').forEach(b=>b.remove());
+      let badge=card.querySelector('.student-product-status');
+      if(!badge){badge=document.createElement('span');badge.className='student-product-status';btn.parentNode.insertBefore(badge,btn);}
+      badge.className='student-product-status '+status; badge.textContent=labels[status]||labels.available;
+      const unavailable=status!=='available'; btn.disabled=unavailable;
+      btn.classList.toggle('product-unavailable',unavailable);
+      // Keep the purchase label stable; status is displayed only in the badge.
+      btn.textContent='🛒 Purchase '+names[key];
+      btn.setAttribute('aria-disabled',unavailable?'true':'false');
+    });
+  }
+  async function refresh(){
+    try{
+      const res=await fetch('/api/admin/public-product-prices',{cache:'no-store'});
+      if(!res.ok)throw new Error('Availability request failed ('+res.status+')');
+      const data=await res.json(); if(!Array.isArray(data.products))return;
+      renderAdminManagedStudentProducts(data.products);syncManagedCoreProducts(data.products);
+      const next={book:'out-of-stock',tablet:'out-of-stock',laptop:'out-of-stock'};
+      data.products.forEach(p=>{const key=String(p.key||'').toLowerCase();if(Object.prototype.hasOwnProperty.call(next,key))next[key]=p.active===false?'out-of-stock':(['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available');});data.products.forEach(p=>{const key=String(p.key||'').toLowerCase();if(key==='laptop'||key==='tablet'){const price=Number(p.price||0);const headings=[...document.querySelectorAll('#dashboard h3')];const h=headings.find(x=>x.textContent.toLowerCase().includes(key));if(h){const card=h.closest('div');const priceEl=card&&card.querySelector('.ad-book-price');if(priceEl)priceEl.textContent='₹'+price.toLocaleString('en-IN');if(p.image){let img=card&&card.querySelector('.student-product-image');if(!img&&card){img=document.createElement('img');img.className='student-product-image';img.style.cssText='width:100%;max-width:180px;height:auto;object-fit:contain;margin:8px auto;display:block';h.parentNode.insertBefore(img,h.nextSibling);}if(img)img.src=p.image;}}}});
+      Object.assign(state,next);apply();
+    }catch(err){console.warn('Product availability sync failed',err);const grid=document.getElementById('adminManagedProductsGrid');if(grid&&!grid.dataset.loaded)grid.innerHTML='<p style="color:#b91c1c">Products load થઈ શક્યા નથી. Please refresh and try again.</p>';}
+  }
+  window.productAvailabilityCheck=function(key){const status=state[key]||'available';if(status==='available')return true;alert(status==='coming-soon'?'This product is Coming Soon.':'This product is Out of Stock.');return false;};
+  function init(){apply();refresh();setInterval(refresh,15000);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+</body>
 
 </html>
 <style id="student-vibrant-readable-v3">
