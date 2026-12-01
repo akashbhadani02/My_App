@@ -609,6 +609,56 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 }
 </style>
 
+
+<style id="aducate-professional-site-v4">
+/* Professional public landing page */
+html{scroll-behavior:smooth}
+body:has(#courseOverview[style*="block"]){display:block!important;min-height:100vh!important;height:auto!important;padding:0!important;background:#f5f7fc!important}
+#courseOverview.course-overview{width:min(1240px,100%);padding:22px 24px 56px!important;margin:0 auto!important;color:#172033!important}
+.course-hero{border-radius:30px!important;padding:clamp(28px,5vw,58px)!important;box-shadow:0 24px 70px rgba(31,41,75,.16)!important}
+.course-hero-grid{gap:clamp(24px,4vw,54px)!important}
+.course-hero h1{font-size:clamp(36px,5vw,60px)!important;letter-spacing:-1.7px!important;line-height:1.06!important}
+.course-hero p{max-width:620px!important;font-size:clamp(14px,1.4vw,17px)!important}
+.course-hero-actions button,.course-bottom-cta button{min-height:48px!important;padding:13px 20px!important;border-radius:13px!important;transition:transform .2s,box-shadow .2s!important}
+.course-hero-actions button:hover,.course-bottom-cta button:hover{transform:translateY(-2px)!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+.course-section{padding:58px 4px 20px!important}
+.section-heading{margin-bottom:28px!important}
+.section-heading h2,.path-copy h2{font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.7px!important}
+.module-grid{gap:18px!important}
+.module-card{border:1px solid #e5eaf3!important;border-radius:22px!important;padding:24px!important;box-shadow:0 10px 30px rgba(25,38,65,.055)!important;transition:transform .2s,box-shadow .2s,border-color .2s!important}
+.module-card:hover{transform:translateY(-4px)!important;box-shadow:0 18px 38px rgba(25,38,65,.10)!important;border-color:#c7d2fe!important}
+#physicalProducts .module-card{display:flex!important;flex-direction:column!important;align-items:center!important;min-height:340px!important}
+#physicalProducts .module-card>div:first-child{width:100%!important;height:190px!important;padding:12px!important;background:linear-gradient(145deg,#f8faff,#eef2ff)!important;border-radius:16px!important}
+#physicalProducts .module-card img{width:100%!important;height:100%!important;object-fit:contain!important}
+#physicalProducts .module-card h3{font-size:19px!important;margin:8px 0!important}
+#physicalProducts .module-card h2{font-size:26px!important;color:#312e81!important}
+#physicalProducts .module-card .tag{font-size:10px!important;font-weight:900!important;letter-spacing:.8px!important;padding:7px 12px!important;border-radius:999px!important;background:#ecfdf5!important;color:#047857!important}
+#physicalProducts .module-card button{width:100%!important;min-height:46px!important;border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
+.course-path-section{border-radius:24px!important;padding:clamp(22px,4vw,38px)!important}
+.course-extra{gap:16px!important}
+.course-extra>div{border-radius:20px!important;box-shadow:0 8px 25px rgba(25,38,65,.04)!important}
+.book-offer{border-radius:24px!important;box-shadow:0 16px 40px rgba(31,41,75,.09)!important}
+.start-highlight{border-radius:26px!important}
+.course-bottom-cta{border-radius:22px!important;padding:26px 30px!important}
+.start-login-note{border-radius:16px!important}
+#freeDemoBanner{border-radius:20px!important}
+@media(max-width:760px){
+ #courseOverview.course-overview{padding:12px 13px 36px!important}
+ .course-hero{border-radius:22px!important;padding:25px 20px!important}
+ .course-hero-grid{grid-template-columns:1fr!important}
+ .course-hero h1{font-size:36px!important}
+ .module-grid{grid-template-columns:1fr!important}
+ .course-path-section{margin:28px 0 0!important}
+ .path-steps{grid-template-columns:1fr!important}
+ .path-steps i{transform:rotate(90deg);text-align:center}
+ .course-extra{grid-template-columns:1fr!important;margin:20px 0!important}
+ .course-bottom-cta{margin:20px 0 0!important;align-items:flex-start!important;flex-direction:column!important}
+ .course-bottom-cta button{width:100%!important}
+ #physicalProducts .module-card{min-height:0!important}
+}
+@media(min-width:761px) and (max-width:1050px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+
 </head>
 
 <body>
@@ -667,7 +717,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 
   <section class="course-section" id="physicalProducts" style="padding:24px 0">
     <div class="section-heading"><span>ADUCATE PRODUCTS</span><h2>📚 Book, 📱 Tablet & 💻 Laptop</h2><p>Admin દ્વારા અપડેટ કરેલી price, image અને availability અહીં જોવા મળશે. Product details જુઓ અને ખરીદી માટે login કરો.</p></div>
-    <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"><div class="module-card">Products loading...</div></div>
+    <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
   </section>
 
   <section class="book-offer">
@@ -791,12 +841,43 @@ function getDeviceId(){
 
 
 
-async function loadOverviewProducts(){
+function overviewEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function renderOverviewProducts(products){
  const grid=document.getElementById('overviewProductGrid');if(!grid)return;
- try{const d=await (window.__overviewProductDataPromise||(window.__overviewProductDataPromise=fetch('/api/admin/public-product-prices',{cache:'default'}).then(r=>{if(!r.ok)throw new Error('Product data request failed');return r.json();}).catch(e=>{window.__overviewProductDataPromise=null;throw e;})));const products=(d.products||[]).filter(p=>p.active!==false&&['book','tablet','laptop'].includes(String(p.key||'').toLowerCase()));
- if(!products.length){grid.innerHTML='<div class="module-card">No products currently listed.</div>';return;}
- grid.innerHTML=products.map(p=>{const key=String(p.key||'').toLowerCase(),status=p.status||'available',label=status==='coming-soon'?'COMING SOON':status==='out-of-stock'?'OUT OF STOCK':'AVAILABLE',fallback=key==='book'?'/book.jpeg':key==='tablet'?'/tablet-aducate.png':'/laptop-aducate.jpg',image=p.imageData||p.image||fallback,name=String(p.name||key).replace(/[<>\"']/g,'');const safeImage=String(image).replace(/[\"']/g,'');const action=status==='available'?`<button type="button" onclick="openCourseLogin()" style="margin-top:12px">${key==='book'?'📖 Get Book':'🛒 Order Now'}</button>`:'';return `<article class="module-card" style="text-align:center"><div style="height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:12px"><img loading="lazy" decoding="async" src="${safeImage}" alt="${name}" style="max-width:100%;max-height:180px;object-fit:contain" onerror="this.style.display='none'"></div><h3>${name}</h3><h2 style="margin:8px 0">₹${Number(p.price||0).toLocaleString('en-IN')}</h2><span class="tag" style="display:inline-block">${label}</span>${action}</article>`}).join('');
- }catch(e){grid.innerHTML='<div class="module-card">Products could not be loaded.</div>';}}
+ const defaults={book:499,tablet:4999,laptop:65000};
+ const fallbackImages={book:'/book.jpeg',tablet:'/tablet-aducate.png',laptop:'/laptop-aducate.jpg'};
+ const fallbackNames={book:'Aducate English Book',tablet:'Aducate Android Tablet',laptop:'Aducate Laptop'};
+ const descriptions={book:'Grammar, vocabulary, speaking અને daily practice માટે learning book.',tablet:'Learning અને English practice માટે physical Android tablet.',laptop:'Study, practice અને productivity માટે Aducate laptop.'};
+ const byKey=new Map((Array.isArray(products)?products:[]).map(p=>[String(p.key||'').toLowerCase(),p]));
+ const keys=['book','tablet','laptop'];
+ grid.innerHTML=keys.map(key=>{
+  const p=byKey.get(key)||{};
+  const status=p.status||'available';
+  const available=status==='available';
+  const label=status==='coming-soon'?'COMING SOON':status==='out-of-stock'?'OUT OF STOCK':'AVAILABLE';
+  const rawImage=String(p.imageData||p.image||fallbackImages[key]);
+  const image=/^(https?:\/\/|\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(rawImage)?rawImage:fallbackImages[key];
+  const name=overviewEscape(p.name||fallbackNames[key]);
+  const price=Number(p.price)>0?Number(p.price):defaults[key];
+  const action=available?`<button type="button" onclick="openCourseLogin()">${key==='book'?'📖 Get Book':'🛒 Order Now'}</button>`:`<button type="button" disabled style="opacity:.55;cursor:not-allowed">${label}</button>`;
+  return `<article class="module-card product-overview-card"><div><img loading="eager" decoding="async" src="${overviewEscape(image)}" alt="${name}" onerror="this.onerror=null;this.src='${fallbackImages[key]}'"></div><h3>${name}</h3><p style="color:#64748b;font-size:13px;line-height:1.55;margin:0 0 6px">${descriptions[key]}</p><h2>₹${price.toLocaleString('en-IN')}</h2><span class="tag">${label}</span>${action}</article>`;
+ }).join('');
+}
+
+function loadOverviewProducts(){
+ const grid=document.getElementById('overviewProductGrid');if(!grid)return;
+ // Render all three product cards immediately; never show a loading placeholder.
+ renderOverviewProducts([]);
+ // Refresh admin-managed price, image and availability in the background.
+ if(window.__overviewProductDataPromise)return;
+ window.__overviewProductDataPromise=fetch('/api/admin/public-product-prices',{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error('Product data request failed');return r.json();})
+  .then(d=>{renderOverviewProducts((d.products||[]).filter(p=>p.active!==false&&['book','tablet','laptop'].includes(String(p.key||'').toLowerCase())));})
+  .catch(()=>{/* Keep the instantly rendered default product cards visible if the API is unavailable. */})
+  .finally(()=>{window.__overviewProductDataPromise=null;});
+}
 
 function showCourseOverview(){
     const overview = document.getElementById("courseOverview");

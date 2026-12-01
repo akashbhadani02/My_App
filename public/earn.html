@@ -1515,7 +1515,102 @@ body.dark #dashboard h2{
 }
 </style>
 
+<style id="notification-required-style">
+#notificationRequiredOverlay{
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(5px);
+}
+#notificationRequiredBox{
+    width:min(430px,100%);
+    background:#fff;
+    color:#1f2937;
+    border-radius:22px;
+    padding:28px 22px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+#notificationRequiredBox .nr-icon{
+    font-size:52px;
+    margin-bottom:8px;
+}
+#notificationRequiredBox h2{
+    margin:0 0 10px;
+    font-size:24px;
+}
+#notificationRequiredBox p{
+    margin:8px 0;
+    line-height:1.55;
+    color:#4b5563;
+}
+#requiredNotificationBtn{
+    width:100%;
+    border:0;
+    border-radius:13px;
+    padding:14px 18px;
+    margin-top:16px;
+    font-size:16px;
+    font-weight:700;
+    color:#fff;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    cursor:pointer;
+}
+#requiredNotificationBtn:disabled{
+    opacity:.7;
+    cursor:wait;
+}
+#notificationRequiredStatus{
+    min-height:22px;
+    margin-top:12px;
+    font-size:14px;
+    font-weight:600;
+}
+#notificationRequiredHelp{
+    display:none;
+    margin-top:12px;
+    padding:10px;
+    border-radius:10px;
+    background:#fff7ed;
+    color:#9a3412;
+    font-size:13px;
+}
+body.notification-locked{
+    overflow:hidden;
+    pointer-events:none;
+}
+body.notification-locked #notificationRequiredOverlay{
+    pointer-events:auto;
+}
+body.notification-locked #notificationRequiredOverlay button{
+    pointer-events:auto;
+}
 
+.tc-note {
+    width: 100%;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.tc-note strong {
+    font-weight: 600;
+    color: #475569;
+}
+</style>
 
 
 <style id="block-rules-style">
@@ -2163,6 +2258,20 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 
 <body>
 
+<!-- Mandatory notification gate: no dashboard option can be used until notifications are enabled -->
+<div id="notificationRequiredOverlay" role="dialog" aria-modal="true" aria-labelledby="notificationGateTitle">
+  <div id="notificationRequiredBox">
+    <div class="nr-icon">🔔</div>
+    <h2 id="notificationGateTitle">App Notifications Enable કરો</h2>
+    <p>Admin તરફથી notification મેળવવા અને Dashboard ના કોઈપણ option નો ઉપયોગ કરવા માટે પહેલા Notifications <b>Allow</b> કરવી જરૂરી છે.</p>
+    <button id="requiredNotificationBtn" type="button" onclick="enableRequiredNotifications()">🔔 Enable App Notifications</button>
+    <div id="notificationRequiredStatus"></div>
+    <div id="notificationRequiredHelp">
+      Browser માં notifications Block છે. Site settings ખોલીને <b>Notifications → Allow</b> કરો અને પછી page reload કરો.
+    </div>
+  </div>
+</div>
+
 
 
 
@@ -2228,46 +2337,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 <button class="ad-addon-card" type="button" onclick="openAducateAddons('challenge')"><span class="ad-addon-icon">🔥</span><span><strong>Daily Challenge</strong><small>Complete 10 activities & claim ₹1</small></span><b>›</b></button>
             </div>
 
-            <div class="aducate-products-grid">
-            <div class="ad-card ad-book-card product-card-item" style="margin-bottom:18px;position:relative;overflow:hidden;">
-                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                    <div class="ad-book-cover"><img src="/book.jpeg" alt="Aducate English All in One Book"></div>
-                    <div style="flex:1;min-width:210px;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-                            <h3 style="margin:0">📖 Aducate English Book</h3><span class="ad-book-price">₹499</span>
-                        </div>
-                        <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Grammar, vocabulary, speaking practice and everyday English in one complete book.</p>
-                        
-                        <button type="button" class="ad-book-buy" onclick="openBookPurchase()">🛒 Purchase Book</button>
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="ad-card ad-book-card product-card-item" style="margin-bottom:18px;position:relative;overflow:hidden;">
-              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                <div class="ad-book-cover ad-product-image"><img class="student-product-image" src="./tablet-aducate.png" alt="Aducate Tablet" loading="lazy"></div>
-                <div style="flex:1;min-width:210px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0">📱 Aducate Tablet</h3><span class="ad-book-price">₹4,999</span></div>
-                  <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Physical Android tablet delivered to your address. Pay securely using your Wallet or UPI. UPI orders are verified by Admin before dispatch.</p>
-                  
-                  <button type="button" class="ad-book-buy" onclick="openTabletPurchase()">🛒 Purchase Tablet</button>
-                </div>
-              </div>
-            </div>
-
-
-            <div class="ad-card ad-book-card product-card-item" style="margin-bottom:18px;position:relative;overflow:hidden;">
-              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                <div class="ad-book-cover ad-product-image"><img class="student-product-image" src="./laptop-aducate.jpg" alt="Aducate Laptop" loading="lazy"></div>
-                <div style="flex:1;min-width:210px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0">💻 Aducate Laptop</h3><span class="ad-book-price">₹65,000</span></div>
-                  <p style="color:var(--ad-muted);font-size:12px;margin:6px 0 12px;line-height:1.6">Laptop delivered to your address. Pay using Wallet or UPI.</p><button type="button" class="ad-book-buy" onclick="openLaptopPurchase()">🛒 Purchase Laptop</button>
-                </div>
-              </div>
-            </div>
-
-            </div>
+            <!-- Product cards removed from the main dashboard. Purchase dialogs and handlers remain available. -->
 
             <div class="ad-grid">
                 <div>
@@ -2467,12 +2537,12 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 !("serviceWorker" in navigator) ||
                 !("PushManager" in window)
             ) {
-                if (status) status.innerText = "❌ આ browser Web Push support કરતું નથી.";
+                status.innerText = "❌ આ browser Web Push support કરતું નથી.";
                 return false;
             }
 
             if (!window.isSecureContext) {
-                if (status) status.innerText = "❌ App Notifications માટે HTTPS જરૂરી છે.";
+                status.innerText = "❌ App Notifications માટે HTTPS જરૂરી છે.";
                 return false;
             }
 
@@ -2546,6 +2616,8 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                     button.style.background = "linear-gradient(135deg,#16a34a,#059669)";
                 }
 
+                hideNotificationRequired();
+
                 if (status) status.innerText = "✅ App Notifications Enabled";
                 return true;
 
@@ -2573,6 +2645,82 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 return false;
             }
         }
+
+        function showNotificationRequired() {
+            const overlay = document.getElementById("notificationRequiredOverlay");
+            const dashboard = document.getElementById("dashboard");
+            const quiz = document.getElementById("quiz");
+            if (overlay) overlay.style.display = "flex";
+            if (dashboard) { dashboard.style.visibility = "hidden"; dashboard.setAttribute("aria-hidden", "true"); }
+            if (quiz) { quiz.style.visibility = "hidden"; quiz.setAttribute("aria-hidden", "true"); }
+            document.body.classList.add("notification-locked");
+        }
+
+        function hideNotificationRequired() {
+            const overlay = document.getElementById("notificationRequiredOverlay");
+            const dashboard = document.getElementById("dashboard");
+            const quiz = document.getElementById("quiz");
+            if (overlay) overlay.style.display = "none";
+            if (dashboard) { dashboard.style.visibility = "visible"; dashboard.setAttribute("aria-hidden", "false"); }
+            if (quiz) { quiz.style.visibility = "visible"; quiz.setAttribute("aria-hidden", "false"); }
+            document.body.classList.remove("notification-locked");
+        }
+
+        async function enableRequiredNotifications() {
+            const ok = await setupNotifications(true);
+            if (ok) hideNotificationRequired();
+        }
+
+        async function checkNotificationStatus() {
+            const button = document.getElementById("notificationBtn");
+
+            if (
+                !("Notification" in window) ||
+                !("serviceWorker" in navigator) ||
+                !("PushManager" in window)
+            ) {
+                showNotificationRequired();
+                return false;
+            }
+
+            try {
+                const registration = await navigator.serviceWorker.getRegistration("/");
+                const subscription = registration
+                    ? await registration.pushManager.getSubscription()
+                    : null;
+
+                if (subscription && Notification.permission === "granted") {
+                    if (button) {
+                        button.innerText = "✅ App Notifications Enabled";
+                        button.style.background = "linear-gradient(135deg,#16a34a,#059669)";
+                    }
+                    hideNotificationRequired();
+                    return true;
+                }
+
+                // If permission was granted but subscription is missing, repair it.
+                if (Notification.permission === "granted") {
+                    return await setupNotifications(false);
+                }
+
+                showNotificationRequired();
+                return false;
+
+            } catch (error) {
+                console.log("Notification status check:", error);
+                showNotificationRequired();
+                return false;
+            }
+        }
+
+        // Student must enable notifications before using the dashboard.
+        window.addEventListener("DOMContentLoaded", function () {
+            showNotificationRequired();
+        });
+
+        window.addEventListener("load", function () {
+            checkNotificationStatus();
+        });
 
         // =====================
         // SECURITY TRACKING
@@ -4858,10 +5006,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
     if(!d) return;
     const active = (typeof currentScreen==='undefined' || currentScreen==='dashboard');
     if(!active) return;
-    // Respect the subscription gate, but notification permission never blocks the dashboard.
+    // Do not override the notification/subscription modal itself.
     const gate=document.getElementById('subscriptionGate');
+    const notif=document.getElementById('notificationRequiredOverlay');
     const gateOpen = gate && gate.classList.contains('show');
-    if(gateOpen) return;
+    const notifOpen = notif && getComputedStyle(notif).display !== 'none';
+    if(gateOpen || notifOpen) return;
     d.classList.remove('hidden');
     d.style.display='block';
     d.style.visibility='visible';
@@ -5034,9 +5184,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
     }catch(err){console.warn('Product availability sync failed',err);}
   }
   window.productAvailabilityCheck=function(key){const status=state[key]||'available';if(status==='available')return true;alert(status==='coming-soon'?'This product is Coming Soon.':'This product is Out of Stock.');return false;};
-  let refreshTimer=null, refreshBusy=false;
-  async function safeRefresh(){if(document.hidden||refreshBusy)return;refreshBusy=true;try{await refresh();}finally{refreshBusy=false;}}
-  function init(){apply();safeRefresh();refreshTimer=setInterval(safeRefresh,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)safeRefresh();});}
+  function init(){apply();refresh();setInterval(refresh,15000);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>

@@ -2726,7 +2726,7 @@ ${w.status === "Approved" ? `
             }
         }
 
-        let livePresenceTimer = setInterval(() => { if (!document.hidden) refreshLivePresence(); }, 5000);
+        let livePresenceTimer = setInterval(refreshLivePresence, 3000);
 
         //==========================
         // Initial Load
@@ -2786,7 +2786,7 @@ ${w.status === "Approved" ? `
             }
         }
         checkStudentBlockAlerts();
-        setInterval(() => { if (!document.hidden) checkStudentBlockAlerts(); }, 15000);
+        setInterval(checkStudentBlockAlerts, 10000);
 
         let adminDataRefreshBusy = false;
         async function refreshAdminDataLive() {
@@ -2803,7 +2803,7 @@ ${w.status === "Approved" ? `
                 adminDataRefreshBusy = false;
             }
         }
-        setInterval(() => { if (!document.hidden) refreshAdminDataLive(); }, 20000);
+        setInterval(refreshAdminDataLive, 15000);
 
         async function permanentlyDeleteAllQuestions() {
             const firstConfirm = confirm(
