@@ -2353,40 +2353,17 @@ router.delete("/book-purchase/:id", adminAuth, async (req, res) => {
 });
 
 // Product price and stock manager: Admin controls the status visible to students.
-// Old hard-coded starter products must never be republished as if the admin had
-// updated them. Keep only products explicitly saved/managed by the admin.
-function removeLegacyStarterProducts(products) {
-  const legacy = [
-    { key: 'book', name: 'Book', price: 499 },
-    { key: 'tablet', name: 'Tablet', price: 4999 },
-    { key: 'laptop', name: 'Laptop', price: 65000 }
-  ];
-  return (Array.isArray(products) ? products : []).filter(p => {
-    const key = String(p.key || '').toLowerCase();
-    const hasAdminImage = !!(String(p.image || '') || String(p.imageData || ''));
-    if (key === 'laptop' && Number(p.price) === 65000 && !hasAdminImage) return false;
-    return !legacy.some(seed =>
-      key === seed.key && String(p.name || '').trim().toLowerCase() === seed.name.toLowerCase() &&
-      Number(p.price) === seed.price && !hasAdminImage
-    );
-  });
-}
-router.get('/product-prices', adminAuth, async (req,res)=>{try{
-  let doc=await ProductPrice.findOne();
-  if(!doc) doc=await ProductPrice.create({products:[]});
-  const products=removeLegacyStarterProducts(doc.products);
-  if(products.length !== (doc.products || []).length){doc.products=products;await doc.save();}
-  res.set('Cache-Control','no-store');res.json({success:true,products});
-}catch(e){res.status(500).json({success:false,message:e.message});}});
+router.get('/product-prices', adminAuth, async (req,res)=>{try{let doc=await ProductPrice.findOne();if(!doc){doc=await ProductPrice.create({products:[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]});}res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
 router.put('/product-prices', adminAuth, async (req,res)=>{try{const products=req.body.products;if(!Array.isArray(products)||products.length>100)return res.status(400).json({success:false,message:'Invalid product list'});const cleaned=products.map(p=>({key:String(p.key||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40),name:String(p.name||'').trim().slice(0,100),price:Number(p.price),image:String(p.image||'').slice(0,1000),imageData:String(p.imageData||'').slice(0,5500000),status:['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available',active:p.active!==false}));if(cleaned.some(p=>!p.key||!p.name||!Number.isFinite(p.price)||p.price<0)||new Set(cleaned.map(p=>p.key)).size!==cleaned.length)return res.status(400).json({success:false,message:'Products need unique keys, names and valid prices'});let doc=await ProductPrice.findOne();if(!doc)doc=new ProductPrice();doc.products=cleaned;await doc.save();invalidatePublicProductCache();res.set('Cache-Control','no-store');res.json({success:true,products:doc.products});}catch(e){res.status(500).json({success:false,message:e.message});}});
 // Small process-local cache + request coalescing for the public product catalog.
+// TTL is intentionally short and writes invalidate it immediately.
 let publicProductCache = { expiresAt: 0, value: null, pending: null };
 function invalidatePublicProductCache(){ publicProductCache.expiresAt=0; publicProductCache.value=null; publicProductCache.pending=null; }
 router.get('/public-product-prices',async(req,res)=>{try{
-  res.set('Cache-Control','no-store, no-cache, must-revalidate');
+  res.set('Cache-Control','public, max-age=3, stale-while-revalidate=10');
   const now=Date.now();
   if(publicProductCache.value && publicProductCache.expiresAt>now) return res.json(publicProductCache.value);
-  if(!publicProductCache.pending) publicProductCache.pending=ProductPrice.findOne().lean().then(doc=>({success:true,products:removeLegacyStarterProducts(doc?.products||[])})).catch(err=>{throw err;});
+  if(!publicProductCache.pending) publicProductCache.pending=ProductPrice.findOne().lean().then(doc=>({success:true,products:doc?.products||[{key:'book',name:'Book',price:499,status:'available',active:true},{key:'tablet',name:'Tablet',price:4999,status:'available',active:true},{key:'laptop',name:'Laptop',price:65000,status:'available',active:true}]})).catch(err=>{throw err;});
   const value=await publicProductCache.pending; publicProductCache.value=value; publicProductCache.expiresAt=Date.now()+3000; publicProductCache.pending=null; res.json(value);
 }catch(e){publicProductCache.pending=null;res.status(500).json({success:false});}});
 
