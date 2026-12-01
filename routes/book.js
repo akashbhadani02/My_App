@@ -4,7 +4,7 @@ const path = require("path");
 const router = express.Router();
 const auth = require("../middleware/bookAuth");
 const User = require("../models/User");
-const { availabilityMiddleware } = require("../utils/productAvailability");
+const { availabilityMiddleware, getProductConfig } = require("../utils/productAvailability");
 
 const BOOK_PRICE = 499;
 // SINGLE SOURCE OF TRUTH: the purchased book is bundled with the app.
@@ -12,6 +12,7 @@ const BOOK_PRICE = 499;
 const BOOK_FILE = path.join(__dirname, "..", "book-assets", "book.pdf");
 const BOOK_TITLE = "Aducate English Book";
 router.get("/status", auth, async (req, res) => {
+  const productConfig=await getProductConfig("book",BOOK_PRICE), currentPrice=productConfig.price;
   const user = await User.findById(req.user.id).select("bookPurchase subscriptionStatus subscriptionAccess bookWatermarkRemoved");
   // Backfill a timestamp for older approved purchases that predate the cooldown feature.
   // Their one-hour wait starts when this migration is first observed.
@@ -20,10 +21,11 @@ router.get("/status", auth, async (req, res) => {
     await user.save();
   }
   res.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-  res.json({ success: true, bookPurchase: user?.bookPurchase || { status: "none", price: BOOK_PRICE }, watermarkRequired: !!user && !(user.subscriptionAccess === true && user.subscriptionStatus === "active") && user.bookWatermarkRemoved !== true });
+  res.json({ success: true, bookPurchase: user?.bookPurchase || { status: "none", price: currentPrice }, price:currentPrice, product:{name:productConfig.name,image:productConfig.image}, watermarkRequired: !!user && !(user.subscriptionAccess === true && user.subscriptionStatus === "active") && user.bookWatermarkRemoved !== true });
 });
 
 router.post("/request", auth, availabilityMiddleware("book"), async (req, res) => {
+  const currentPrice=(await getProductConfig("book",BOOK_PRICE)).price;
   const paymentReference = String(req.body?.paymentReference || "").trim();
   const paymentScreenshot = String(req.body?.paymentScreenshot || "").trim();
   const paymentScreenshotName = String(req.body?.paymentScreenshotName || "").trim().slice(0, 120);
@@ -37,24 +39,25 @@ router.post("/request", auth, availabilityMiddleware("book"), async (req, res) =
   const user = await User.findById(req.user.id);
   if (!user) return res.status(404).json({ success:false, message:"Student not found" });
   if (user.bookPurchase?.status === "approved") return res.json({ success:true, message:"Book access is already approved.", status:"approved" });
-  user.bookPurchase={status:"pending",price:BOOK_PRICE,paymentMethod:"UPI",paymentReference,paymentScreenshot,paymentScreenshotName,requestedAt:new Date(),approvedAt:null,adminNote:"",access:false};
+  user.bookPurchase={status:"pending",price:currentPrice,paymentMethod:"UPI",paymentReference,paymentScreenshot,paymentScreenshotName,requestedAt:new Date(),approvedAt:null,adminNote:"",access:false};
   await user.save();
   res.json({success:true,message:"Book payment + screenshot sent to admin for verification.",status:"pending"});
 });
 
 router.post("/wallet-purchase", auth, availabilityMiddleware("book"), async (req,res)=>{
   try {
+    const currentPrice=(await getProductConfig("book",BOOK_PRICE)).price;
     const user=await User.findById(req.user.id);
     if(!user) return res.status(404).json({success:false,message:"Student not found"});
     if(user.bookPurchase?.status==="approved") return res.json({success:true,message:"Book is already purchased and approved.",status:"approved",wallet:Number(user.wallet||0)});
     const balance=Number(user.wallet||0);
-    if(balance<BOOK_PRICE) return res.status(400).json({success:false,message:`Insufficient wallet balance. You need ₹${BOOK_PRICE}, but your balance is ₹${balance.toFixed(2)}.`});
-    user.wallet=Math.round((balance-BOOK_PRICE)*100)/100;
+    if(balance<currentPrice) return res.status(400).json({success:false,message:`Insufficient wallet balance. You need ₹${currentPrice}, but your balance is ₹${balance.toFixed(2)}.`});
+    user.wallet=Math.round((balance-currentPrice)*100)/100;
     user.walletTransactions=user.walletTransactions||[];
-    user.walletTransactions.push({time:new Date(),type:"DEBIT",amount:BOOK_PRICE,reason:"Book purchase — ₹499",adminId:"SYSTEM"});
-    user.bookPurchase={status:"approved",price:BOOK_PRICE,paymentMethod:"WALLET",paymentReference:"WALLET-"+Date.now(),paymentScreenshot:"",paymentScreenshotName:"",requestedAt:new Date(),approvedAt:new Date(),adminNote:"Purchased successfully using student wallet.",access:true};
+    user.walletTransactions.push({time:new Date(),type:"DEBIT",amount:currentPrice,reason:`Book purchase — ₹${currentPrice}`,adminId:"SYSTEM"});
+    user.bookPurchase={status:"approved",price:currentPrice,paymentMethod:"WALLET",paymentReference:"WALLET-"+Date.now(),paymentScreenshot:"",paymentScreenshotName:"",requestedAt:new Date(),approvedAt:new Date(),adminNote:"Purchased successfully using student wallet.",access:true};
     await user.save();
-    res.json({success:true,message:"₹499 deducted from wallet successfully. Book access is now unlocked.",status:"approved",wallet:user.wallet});
+    res.json({success:true,message:`₹${currentPrice} deducted from wallet successfully. Book access is now unlocked.`,status:"approved",wallet:user.wallet});
   } catch(err){ console.error("Wallet book purchase error:",err); res.status(500).json({success:false,message:"Unable to complete wallet purchase."}); }
 });
 

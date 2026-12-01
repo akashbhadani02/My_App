@@ -720,7 +720,7 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
     <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
   </section>
 
-  <section class="book-offer">
+  <!-- <section class="book-offer">
     <div class="book-offer-cover"><img src="/book.jpeg" alt="Aducate English All in One Book"></div>
     <div class="book-offer-copy">
       <div class="eyebrow">📚 SPECIAL BOOK OFFER</div>
@@ -729,7 +729,7 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
       <div class="book-points"><span>✓ Grammar</span><span>✓ Vocabulary</span><span>✓ Speaking</span><span>✓ Practice</span><span>✓ Everyday English</span></div>
     </div>
     <div class="offer-price"><small>Regular Price ₹999</small><strong>₹499</strong><span class="special">SPECIAL PRICE</span><button type="button" onclick="openCourseLogin()">📖 Get Book & Login</button></div>
-  </section>
+  </section> -->
   <div class="start-login-note"><strong>🚀 Start your journey today:</strong> Learning dashboard, quizzes, activities, rewards અને English All in One book — બધું એક જ platform પર.</div>
 
 
@@ -844,37 +844,33 @@ function getDeviceId(){
 function overviewEscape(value){
  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function renderOverviewProducts(products){
+function renderOverviewProducts(products,useFallback=false){
  const grid=document.getElementById('overviewProductGrid');if(!grid)return;
- const defaults={book:499,tablet:4999,laptop:65000};
+ const defaults=[{key:'book',name:'Aducate English Book',price:499,image:'/book.jpeg',status:'available'},{key:'tablet',name:'Aducate Android Tablet',price:4999,image:'/tablet-aducate.png',status:'available'},{key:'laptop',name:'Aducate Laptop',price:65000,image:'/laptop-aducate.jpg',status:'available'}];
  const fallbackImages={book:'/book.jpeg',tablet:'/tablet-aducate.png',laptop:'/laptop-aducate.jpg'};
- const fallbackNames={book:'Aducate English Book',tablet:'Aducate Android Tablet',laptop:'Aducate Laptop'};
  const descriptions={book:'Grammar, vocabulary, speaking અને daily practice માટે learning book.',tablet:'Learning અને English practice માટે physical Android tablet.',laptop:'Study, practice અને productivity માટે Aducate laptop.'};
- const byKey=new Map((Array.isArray(products)?products:[]).map(p=>[String(p.key||'').toLowerCase(),p]));
- const keys=['book','tablet','laptop'];
- grid.innerHTML=keys.map(key=>{
-  const p=byKey.get(key)||{};
-  const status=p.status||'available';
-  const available=status==='available';
-  const label=status==='coming-soon'?'COMING SOON':status==='out-of-stock'?'OUT OF STOCK':'AVAILABLE';
-  const rawImage=String(p.imageData||p.image||fallbackImages[key]);
-  const image=/^(https?:\/\/|\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(rawImage)?rawImage:fallbackImages[key];
-  const name=overviewEscape(p.name||fallbackNames[key]);
-  const price=Number(p.price)>0?Number(p.price):defaults[key];
-  const action=available?`<button type="button" onclick="openCourseLogin()">${key==='book'?'📖 Get Book':'🛒 Order Now'}</button>`:`<button type="button" disabled style="opacity:.55;cursor:not-allowed">${label}</button>`;
-  return `<article class="module-card product-overview-card"><div><img loading="eager" decoding="async" src="${overviewEscape(image)}" alt="${name}" onerror="this.onerror=null;this.src='${fallbackImages[key]}'"></div><h3>${name}</h3><p style="color:#64748b;font-size:13px;line-height:1.55;margin:0 0 6px">${descriptions[key]}</p><h2>₹${price.toLocaleString('en-IN')}</h2><span class="tag">${label}</span>${action}</article>`;
+ const list=useFallback?defaults:(Array.isArray(products)?products:[]).filter(p=>p.active!==false);
+ if(!list.length){grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#64748b">હાલમાં કોઈ product ઉપલબ્ધ નથી.</p>';return;}
+ grid.innerHTML=list.map(p=>{
+  const key=String(p.key||'').toLowerCase(),status=p.active===false?'out-of-stock':(p.status||'available');
+  const available=status==='available';const label=status==='coming-soon'?'COMING SOON':status==='out-of-stock'?'OUT OF STOCK':'AVAILABLE';
+  const rawImage=String(p.imageData||p.image||fallbackImages[key]||'');
+  const image=/^(https?:\/\/|\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(rawImage)?rawImage:(fallbackImages[key]||'');
+  const name=overviewEscape(p.name||'Product');const price=Number(p.price||0);
+  const action=available&&['book','tablet','laptop'].includes(key)?'<button type="button" onclick="openCourseLogin()">🛒 Order / Learn More</button>':`<button type="button" ${available?'disabled':''} style="opacity:.65;cursor:not-allowed">${available?'Contact Admin':label}</button>`;
+  return `<article class="module-card product-overview-card"><div><img loading="eager" decoding="async" src="${overviewEscape(image)}" alt="${name}" onerror="this.onerror=null;this.style.display='none'"></div><h3>${name}</h3><p style="color:#64748b;font-size:13px;line-height:1.55;margin:0 0 6px">${descriptions[key]||'Aducate learning product. More details માટે Admin નો સંપર્ક કરો.'}</p><h2>₹${price.toLocaleString('en-IN')}</h2><span class="tag">${label}</span>${action}</article>`;
  }).join('');
 }
 
 function loadOverviewProducts(){
  const grid=document.getElementById('overviewProductGrid');if(!grid)return;
  // Render all three product cards immediately; never show a loading placeholder.
- renderOverviewProducts([]);
+ renderOverviewProducts([],true);
  // Refresh admin-managed price, image and availability in the background.
  if(window.__overviewProductDataPromise)return;
  window.__overviewProductDataPromise=fetch('/api/admin/public-product-prices',{cache:'no-store'})
   .then(r=>{if(!r.ok)throw new Error('Product data request failed');return r.json();})
-  .then(d=>{renderOverviewProducts((d.products||[]).filter(p=>p.active!==false&&['book','tablet','laptop'].includes(String(p.key||'').toLowerCase())));})
+  .then(d=>{renderOverviewProducts(d.products||[]);})
   .catch(()=>{/* Keep the instantly rendered default product cards visible if the API is unavailable. */})
   .finally(()=>{window.__overviewProductDataPromise=null;});
 }
