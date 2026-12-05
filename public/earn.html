@@ -2337,7 +2337,29 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 <button class="ad-addon-card" type="button" onclick="openAducateAddons('challenge')"><span class="ad-addon-icon">🔥</span><span><strong>Daily Challenge</strong><small>Complete 10 activities & claim ₹1</small></span><b>›</b></button>
             </div>
 
-            <!-- Product cards removed from the main dashboard. Purchase dialogs and handlers remain available. -->
+            <section id="studentProductsSection" class="ad-student-products" aria-label="Products">
+                <div class="ad-section-title"><h3>🛍️ Products & Purchase</h3><span>Available for students</span></div>
+                <div class="aducate-products-grid" id="studentProductsGrid">
+                    <article class="ad-book-card product-card-item" data-student-product="book">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/book.jpeg" alt="Aducate English Book"></div>
+                            <div class="student-product-info"><h3>📖 Aducate English Book</h3><p>Spoken English rules, examples and practice.</p><div class="ad-book-price" data-product-price="book">₹499</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openBookPurchase()">🛒 Purchase Book</button></div>
+                        </div>
+                    </article>
+                    <article class="ad-book-card product-card-item" data-student-product="tablet">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/tablet-aducate.png" alt="Aducate Android Tablet"></div>
+                            <div class="student-product-info"><h3>📱 Android Tablet</h3><p>Physical Android tablet delivered to your address.</p><div class="ad-book-price" data-product-price="tablet">₹4,999</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openTabletPurchase()">🛒 Purchase Tablet</button></div>
+                        </div>
+                    </article>
+                    <article class="ad-book-card product-card-item" data-student-product="laptop">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/laptop-aducate.jpg" alt="Aducate Laptop"></div>
+                            <div class="student-product-info"><h3>💻 Aducate Laptop</h3><p>Physical laptop delivered to your address.</p><div class="ad-book-price" data-product-price="laptop">Price available on request</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openLaptopPurchase()">🛒 Purchase Laptop</button></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
 
             <div class="ad-grid">
                 <div>
@@ -5144,12 +5166,29 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
 // Out of Stock -> ad-stock-out / "● Out of Stock"
 // Coming Soon -> ad-stock-coming / "● Coming Soon"
 </script>
-\n
+
 
 <style id="student-product-availability-styles">
 .student-product-status{display:inline-flex;align-items:center;margin:7px 0;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;}
 .student-product-status.available{background:#dcfce7;color:#166534}.student-product-status.out-of-stock{background:#fee2e2;color:#991b1b}.student-product-status.coming-soon{background:#fef3c7;color:#92400e}
 .ad-book-buy.product-unavailable{opacity:.65!important;cursor:not-allowed!important}
+</style>
+<style id="student-products-visible-style">
+#studentProductsSection{margin:18px 0 22px}
+#studentProductsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#studentProductsGrid .ad-book-card{padding:16px;border-radius:18px;min-width:0}
+#studentProductsGrid .student-product-layout{display:flex;align-items:flex-start;gap:13px;min-width:0}
+#studentProductsGrid .ad-book-cover{width:104px;height:132px;flex:0 0 104px;overflow:hidden;border-radius:12px;background:#fff}
+#studentProductsGrid .student-product-image{width:100%;height:100%;object-fit:contain;display:block}
+#studentProductsGrid .student-product-info{min-width:0;flex:1}
+#studentProductsGrid h3{margin:2px 0 7px;font-size:16px;line-height:1.35}
+#studentProductsGrid p{font-size:12px;line-height:1.5;color:#64748b;margin:0 0 8px}
+#studentProductsGrid .ad-book-price{font-size:20px;font-weight:900;margin:5px 0}
+#studentProductsGrid .student-product-status{display:inline-flex;margin:5px 0 8px;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:800}
+#studentProductsGrid .ad-book-buy{display:block;width:100%;margin-top:4px}
+#studentProductsGrid .ad-book-buy:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:900px){#studentProductsGrid{grid-template-columns:1fr}}
+@media(max-width:520px){#studentProductsGrid .ad-book-card{padding:13px}#studentProductsGrid .ad-book-cover{width:88px;height:116px;flex-basis:88px}#studentProductsGrid h3{font-size:14px}#studentProductsGrid .ad-book-price{font-size:18px}}
 </style>
 <script id="student-product-availability-sync">
 (function(){
@@ -5157,34 +5196,47 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
   const names={book:'Book',tablet:'Tablet',laptop:'Laptop'};
   const labels={available:'🟢 Available','out-of-stock':'🔴 Out of Stock','coming-soon':'🟡 Coming Soon'};
   function apply(){
-    document.querySelectorAll('#dashboard .ad-book-card').forEach(card=>{
+    document.querySelectorAll('#studentProductsGrid [data-student-product]').forEach(card=>{
+      const key=card.dataset.studentProduct, status=state[key]||'available';
       const btn=card.querySelector('.ad-book-buy'); if(!btn)return;
-      const match=(btn.getAttribute('onclick')||'').match(/open(Book|Tablet|Laptop)Purchase/); if(!match)return;
-      const key=match[1].toLowerCase(), status=state[key]||'available';
-      // Ensure one status label only: remove legacy hard-coded stock badges.
-      card.querySelectorAll('.ad-stock-badge').forEach(b=>b.remove());
       let badge=card.querySelector('.student-product-status');
       if(!badge){badge=document.createElement('span');badge.className='student-product-status';btn.parentNode.insertBefore(badge,btn);}
       badge.className='student-product-status '+status; badge.textContent=labels[status]||labels.available;
       const unavailable=status!=='available'; btn.disabled=unavailable;
       btn.classList.toggle('product-unavailable',unavailable);
-      // Keep the purchase label stable; status is displayed only in the badge.
-      btn.textContent='🛒 Purchase '+names[key];
+      btn.textContent=unavailable?(status==='coming-soon'?'Coming Soon':'Out of Stock'):'🛒 Purchase '+names[key];
       btn.setAttribute('aria-disabled',unavailable?'true':'false');
     });
   }
+  function applyCatalog(products){
+    const next={book:'available',tablet:'available',laptop:'available'};
+    products.forEach(p=>{
+      const key=String(p.key||'').toLowerCase();
+      if(!Object.prototype.hasOwnProperty.call(next,key))return;
+      next[key]=p.active===false?'out-of-stock':(['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available');
+      const card=document.querySelector('#studentProductsGrid [data-student-product="'+key+'"]');
+      if(!card)return;
+      const title=card.querySelector('h3'); if(title&&p.name)title.textContent=(key==='book'?'📖 ':key==='tablet'?'📱 ':'💻 ')+p.name;
+      const price=card.querySelector('[data-product-price="'+key+'"]');
+      if(price){
+        if(key==='laptop') price.textContent='Price available on request';
+        else price.textContent='₹'+Number(p.price||0).toLocaleString('en-IN');
+      }
+      const img=card.querySelector('.student-product-image');
+      if(img&&p.image)img.src=p.image;
+      else if(img&&p.imageData)img.src=p.imageData;
+    });
+    Object.assign(state,next);apply();
+  }
   async function refresh(){
     try{
-      const res=await fetch('/api/admin/public-product-prices',{cache:'default'});
+      const res=await fetch('/api/admin/public-product-prices',{cache:'no-store'});
       if(!res.ok)throw new Error('Availability request failed ('+res.status+')');
-      const data=await res.json(); if(!Array.isArray(data.products))return;
-      const next={book:'available',tablet:'available',laptop:'available'};
-      data.products.forEach(p=>{const key=String(p.key||'').toLowerCase();if(Object.prototype.hasOwnProperty.call(next,key))next[key]=p.active===false?'out-of-stock':(['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available');});data.products.forEach(p=>{const key=String(p.key||'').toLowerCase();if(key==='laptop'||key==='tablet'){const price=Number(p.price||0);const headings=[...document.querySelectorAll('#dashboard h3')];const h=headings.find(x=>x.textContent.toLowerCase().includes(key));if(h){const card=h.closest('div');const priceEl=card&&card.querySelector('.ad-book-price');if(priceEl)priceEl.textContent='₹'+price.toLocaleString('en-IN');if(p.image){let img=card&&card.querySelector('.student-product-image');if(!img&&card){img=document.createElement('img');img.className='student-product-image';img.style.cssText='width:100%;max-width:180px;height:auto;object-fit:contain;margin:8px auto;display:block';h.parentNode.insertBefore(img,h.nextSibling);}if(img)img.src=p.image;}}}});
-      Object.assign(state,next);apply();
+      const data=await res.json(); if(Array.isArray(data.products))applyCatalog(data.products);
     }catch(err){console.warn('Product availability sync failed',err);}
   }
   window.productAvailabilityCheck=function(key){const status=state[key]||'available';if(status==='available')return true;alert(status==='coming-soon'?'This product is Coming Soon.':'This product is Out of Stock.');return false;};
-  function init(){apply();refresh();setInterval(refresh,15000);}
+  function init(){apply();refresh();setInterval(refresh,10000);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
