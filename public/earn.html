@@ -2288,6 +2288,30 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
         <h2>Welcome back 👋</h2>
         <div class="ad-welcome" id="adWelcome">ચાલો આજે થોડું English practice કરીએ અને તમારું learning streak વધારીએ.</div>
 
+            <section id="studentProductsSection" class="ad-student-products" aria-label="Products">
+                <div class="ad-section-title"><h3>🛍️ Products & Purchase</h3><span>Available for students</span></div>
+                <div class="aducate-products-grid" id="studentProductsGrid">
+                    <article class="ad-book-card product-card-item" data-student-product="book">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/book.jpeg" alt="Aducate English Book"></div>
+                            <div class="student-product-info"><h3>📖 Aducate English Book</h3><p>Spoken English rules, examples and practice.</p><div class="ad-book-price" data-product-price="book">₹499</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openBookPurchase()">🛒 Purchase Book</button></div>
+                        </div>
+                    </article>
+                    <article class="ad-book-card product-card-item" data-student-product="tablet">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/tablet-aducate.png" alt="Aducate Android Tablet"></div>
+                            <div class="student-product-info"><h3>📱 Android Tablet</h3><p>Physical Android tablet delivered to your address.</p><div class="ad-book-price" data-product-price="tablet">₹4,999</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openTabletPurchase()">🛒 Purchase Tablet</button></div>
+                        </div>
+                    </article>
+                    <article class="ad-book-card product-card-item" data-student-product="laptop">
+                        <div class="student-product-layout">
+                            <div class="ad-book-cover"><img class="student-product-image" src="/laptop-aducate.jpg" alt="Aducate Laptop"></div>
+                            <div class="student-product-info"><h3>💻 Aducate Laptop</h3><p>Physical laptop delivered to your address.</p><div class="ad-book-price" data-product-price="laptop">Price available on request</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openLaptopPurchase()">🛒 Purchase Laptop</button></div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
         <div class="wallet-box">
             <small>Total Balance</small>
             <span class="wallet-val">₹<span id="wallet">0.00</span></span>
@@ -2337,29 +2361,7 @@ body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
                 <button class="ad-addon-card" type="button" onclick="openAducateAddons('challenge')"><span class="ad-addon-icon">🔥</span><span><strong>Daily Challenge</strong><small>Complete 10 activities & claim ₹1</small></span><b>›</b></button>
             </div>
 
-            <section id="studentProductsSection" class="ad-student-products" aria-label="Products">
-                <div class="ad-section-title"><h3>🛍️ Products & Purchase</h3><span>Available for students</span></div>
-                <div class="aducate-products-grid" id="studentProductsGrid">
-                    <article class="ad-book-card product-card-item" data-student-product="book">
-                        <div class="student-product-layout">
-                            <div class="ad-book-cover"><img class="student-product-image" src="/book.jpeg" alt="Aducate English Book"></div>
-                            <div class="student-product-info"><h3>📖 Aducate English Book</h3><p>Spoken English rules, examples and practice.</p><div class="ad-book-price" data-product-price="book">₹499</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openBookPurchase()">🛒 Purchase Book</button></div>
-                        </div>
-                    </article>
-                    <article class="ad-book-card product-card-item" data-student-product="tablet">
-                        <div class="student-product-layout">
-                            <div class="ad-book-cover"><img class="student-product-image" src="/tablet-aducate.png" alt="Aducate Android Tablet"></div>
-                            <div class="student-product-info"><h3>📱 Android Tablet</h3><p>Physical Android tablet delivered to your address.</p><div class="ad-book-price" data-product-price="tablet">₹4,999</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openTabletPurchase()">🛒 Purchase Tablet</button></div>
-                        </div>
-                    </article>
-                    <article class="ad-book-card product-card-item" data-student-product="laptop">
-                        <div class="student-product-layout">
-                            <div class="ad-book-cover"><img class="student-product-image" src="/laptop-aducate.jpg" alt="Aducate Laptop"></div>
-                            <div class="student-product-info"><h3>💻 Aducate Laptop</h3><p>Physical laptop delivered to your address.</p><div class="ad-book-price" data-product-price="laptop">Price available on request</div><span class="student-product-status available">🟢 Available</span><button type="button" class="ad-book-buy" onclick="openLaptopPurchase()">🛒 Purchase Laptop</button></div>
-                        </div>
-                    </article>
-                </div>
-            </section>
+
 
             <div class="ad-grid">
                 <div>
@@ -5166,7 +5168,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
 // Out of Stock -> ad-stock-out / "● Out of Stock"
 // Coming Soon -> ad-stock-coming / "● Coming Soon"
 </script>
-
+\n
 
 <style id="student-product-availability-styles">
 .student-product-status{display:inline-flex;align-items:center;margin:7px 0;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:800;}
@@ -5210,12 +5212,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
   }
   function applyCatalog(products){
     const next={book:'available',tablet:'available',laptop:'available'};
+    // Start hidden so products removed from Admin's catalog disappear on the next refresh.
+    document.querySelectorAll('#studentProductsGrid [data-student-product]').forEach(card=>{card.hidden=true;});
     products.forEach(p=>{
       const key=String(p.key||'').toLowerCase();
       if(!Object.prototype.hasOwnProperty.call(next,key))return;
-      next[key]=p.active===false?'out-of-stock':(['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available');
       const card=document.querySelector('#studentProductsGrid [data-student-product="'+key+'"]');
       if(!card)return;
+      // Match the Welcome Page: products disabled/removed by Admin are not shown to students.
+      card.hidden = p.active === false;
+      next[key]=p.active===false?'out-of-stock':(['available','coming-soon','out-of-stock'].includes(p.status)?p.status:'available');
       const title=card.querySelector('h3'); if(title&&p.name)title.textContent=(key==='book'?'📖 ':key==='tablet'?'📱 ':'💻 ')+p.name;
       const price=card.querySelector('[data-product-price="'+key+'"]');
       if(price){
@@ -5223,9 +5229,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBlockRu
         else price.textContent='₹'+Number(p.price||0).toLocaleString('en-IN');
       }
       const img=card.querySelector('.student-product-image');
-      if(img&&p.image)img.src=p.image;
-      else if(img&&p.imageData)img.src=p.imageData;
+      const image=p.imageData||p.image;
+      if(img&&image)img.src=image;
     });
+    // Keep the same three standard product cards visible when the public catalog omits a key,
+    // while respecting Admin's active flag for every product returned by the server.
     Object.assign(state,next);apply();
   }
   async function refresh(){
