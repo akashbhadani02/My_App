@@ -5322,3 +5322,180 @@ button{font-weight:700!important}
   object-position: center center !important;
 }
 </style>
+
+
+<style id="aducate-complete-visual-refresh">
+/* Aducate • complete visual refresh — presentation only; existing IDs, handlers and app logic are untouched */
+:root{
+ --ui-bg:#f3f6fc;--ui-panel:#fff;--ui-ink:#172033;--ui-muted:#718096;
+ --ui-line:#e7edf5;--ui-primary:#5145e5;--ui-blue:#2563eb;
+ --ui-shadow:0 14px 40px rgba(31,45,80,.08);--ui-radius:22px
+}
+html{scroll-behavior:smooth}
+body{
+ min-height:100vh!important;padding:26px 18px!important;align-items:flex-start!important;
+ background:radial-gradient(ellipse at 5% 0%,#dce8ff 0,transparent 34%),
+ radial-gradient(ellipse at 95% 12%,#eee4ff 0,transparent 30%),#f4f7fb!important;
+ color:var(--ui-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important
+}
+button,input,select,textarea{font-family:inherit}
+.card{
+ width:min(1160px,100%)!important;max-width:1160px!important;margin:0 auto!important;
+ padding:26px!important;border:1px solid rgba(226,232,240,.9)!important;border-radius:28px!important;
+ background:var(--ui-panel)!important;color:var(--ui-ink)!important;
+ box-shadow:var(--ui-shadow)!important;overflow:hidden
+}
+#dashboard.card{padding:0!important;border-radius:28px!important}
+#dashboard .dashboard-topbar{
+ padding:22px 30px 14px!important;margin:0!important;border-bottom:1px solid var(--ui-line);
+ background:rgba(255,255,255,.9)
+}
+.ad-topbar-brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:900;letter-spacing:-.5px;color:#20264a}
+.ad-topbar-brand img{width:42px;height:42px;object-fit:contain;border-radius:13px;box-shadow:0 5px 14px #5145e522}
+.topbar-right{gap:9px!important}
+.icon-btn{width:44px!important;height:44px!important;border:1px solid var(--ui-line)!important;border-radius:14px!important;background:#f8faff!important;box-shadow:none!important;font-size:20px!important}
+#dashboard>h2{padding:25px 30px 4px!important;margin:0!important;font-size:clamp(26px,3vw,34px)!important;letter-spacing:-1.1px;color:#18213a!important}
+.ad-welcome{padding:5px 30px 0!important;color:#77839a!important;font-size:14px!important;line-height:1.65}
+#studentProductsSection{margin:24px 30px 18px!important}
+.ad-section-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px;
+ margin:24px 0 13px!important;padding:0 0 10px!important;border:0!important;border-bottom:1px solid var(--ui-line)!important;
+ border-radius:0!important;background:transparent!important
+}
+.ad-section-title h3{font-size:17px!important;font-weight:850!important;letter-spacing:-.25px;color:#202944!important}
+.ad-section-title>span{font-size:11px!important;font-weight:700;color:#8b96aa!important}
+#studentProductsGrid,.aducate-products-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+#studentProductsGrid .ad-book-card,.ad-book-card{
+ min-width:0!important;padding:15px!important;border:1px solid #e8edf5!important;border-radius:19px!important;
+ background:#fff!important;box-shadow:0 5px 18px rgba(25,40,70,.045)!important;transition:transform .2s,box-shadow .2s
+}
+#studentProductsGrid .ad-book-card:hover,.ad-book-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px rgba(25,40,70,.09)!important}
+#studentProductsGrid .student-product-layout{display:flex!important;flex-direction:column!important;gap:12px!important}
+#studentProductsGrid .ad-book-cover{width:100%!important;height:150px!important;flex:0 0 150px!important;padding:8px!important;border-radius:14px!important;background:#f6f8fc!important}
+#studentProductsGrid .student-product-image{width:100%!important;height:100%!important;object-fit:contain!important}
+#studentProductsGrid .student-product-info{width:100%!important}
+#studentProductsGrid h3{font-size:15px!important;font-weight:850!important;color:#202944!important}
+#studentProductsGrid p{min-height:36px;color:#7a879b!important;font-size:11px!important}
+#studentProductsGrid .ad-book-price{font-size:20px!important;color:#282e49!important}
+#studentProductsGrid .student-product-status{font-size:10px!important;padding:5px 9px!important}
+#studentProductsGrid .ad-book-buy{
+ min-height:42px!important;margin-top:9px!important;border:0!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#5145e5,#7664f4)!important;color:#fff!important;font-weight:800!important;
+ box-shadow:0 6px 14px #5145e526!important
+}
+#dashboard .wallet-box{
+ margin:20px 30px 8px!important;padding:24px 28px!important;min-height:0!important;border-radius:22px!important;
+ text-align:left!important;background:linear-gradient(115deg,#20265c 0%,#5145e5 60%,#8067ed 100%)!important;
+ box-shadow:0 14px 28px rgba(81,69,229,.2)!important
+}
+#dashboard .wallet-box small{font-size:12px!important;font-weight:750!important;letter-spacing:1px!important;text-transform:uppercase;color:#d9dcff!important}
+#dashboard .wallet-val{font-size:38px!important;letter-spacing:-1px!important;margin-top:8px!important}
+#dashboard #walletTransferToggleBtn{
+ width:calc(100% - 60px)!important;margin:8px 30px 10px!important;padding:13px 17px!important;
+ border-radius:13px!important;background:#eef2ff!important;color:#4338ca!important;border:1px solid #dfe4ff!important;
+ box-shadow:none!important;text-align:left!important
+}
+#dashboard #walletTransferPanel{margin:12px 30px 20px!important;border:1px solid var(--ui-line)!important;box-shadow:0 8px 25px rgba(31,41,55,.04)}
+#dashboard .ad-main{padding:12px 30px 30px!important}
+.ad-card{border:1px solid var(--ui-line)!important;border-radius:19px!important;background:#fff!important;box-shadow:0 5px 18px rgba(25,40,70,.035)!important;padding:18px!important}
+.ad-progress{height:10px!important;background:#edf0fa!important;border-radius:99px!important}
+.ad-progress i{background:linear-gradient(90deg,#5145e5,#2bb6d6)!important}
+.ad-stats{gap:11px!important}
+.ad-stat{border:1px solid #edf0f7!important;border-radius:15px!important;background:#f8faff!important;padding:14px!important}
+.ad-stat b{font-size:22px!important;color:#252d50!important}
+.ad-stat small{font-size:11px!important;color:#8390a5!important}
+.ad-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}
+.ad-action{
+ min-height:108px!important;padding:17px 10px!important;border:1px solid #e9edf7!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#fff,#f8f9ff)!important;color:#283252!important;box-shadow:0 5px 15px rgba(30,45,80,.04)!important
+}
+.ad-action:before{height:3px!important}
+.ad-action .ico{font-size:27px!important}
+.ad-addon-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.ad-addon-card{
+ min-width:0!important;border:1px solid #e8edf5!important;border-radius:17px!important;background:#fff!important;
+ box-shadow:0 5px 15px rgba(30,45,80,.04)!important;padding:15px!important
+}
+.ad-addon-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(30,45,80,.08)!important}
+.ad-addon-icon{width:42px;height:42px;border-radius:13px;background:#f0efff;display:grid;place-items:center}
+.ad-grid{grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr)!important;gap:18px!important}
+.ad-course-grid{grid-template-columns:1fr!important;gap:10px!important}
+.ad-course{border:1px solid var(--ui-line)!important;border-radius:17px!important;padding:16px!important;box-shadow:none!important}
+.ad-course strong{font-size:15px!important;color:#252d50!important}
+.ad-course p{color:#7b879b!important;line-height:1.55}
+.ad-course button{border:0!important;border-radius:10px!important;padding:9px 13px!important;background:#eef0ff!important;color:#4f46e5!important;font-weight:800!important}
+.ad-challenge{border-radius:16px!important}
+.ad-days{gap:7px!important}
+.ad-days>*{border-radius:10px!important}
+.tc-note{margin:0!important;padding:13px 20px!important;border:0!important;border-top:1px solid var(--ui-line)!important;border-radius:0!important;background:#fbfcff!important;color:#8994a7!important;box-shadow:none!important}
+#dashboard .dashboard-actions{padding:0 30px 22px!important;gap:10px!important}
+#dashboard .dashboard-actions .btn,#dashboard .dashboard-actions .telegram-btn{border-radius:13px!important;min-height:48px!important}
+#dashboard .btn-withdraw{background:linear-gradient(135deg,#e35b79,#a33acb)!important}
+#dashboard .telegram-btn{box-shadow:none!important}
+#activities.card,#activityPlay.card{max-width:900px!important}
+.activity-title{color:#282d57!important;font-size:25px!important}
+.activity-wallet-bar{position:sticky!important;top:0!important;border:1px solid var(--ui-line)!important;border-radius:14px!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px);color:#26304e!important}
+.activity-btn{min-height:105px!important;border-radius:17px!important}
+.activity-action,.submit-answer{border-radius:12px!important}
+.activity-input{border:1px solid #d8dfec!important;border-radius:12px!important}
+.option-btn,.activity-option{border:1px solid #e1e7f1!important;border-radius:13px!important}
+#quiz.kbc-quiz-screen{padding:clamp(16px,3vw,34px)!important}
+.kbc-question-wrap{width:min(980px,100%)!important}
+.kbc-lifeline{border-radius:14px!important}
+.withdraw-box,.book-box,.block-rules-box{border:1px solid #e8edf5!important;border-radius:22px!important;box-shadow:0 24px 70px rgba(15,23,42,.2)!important}
+input,select,textarea{border-color:#dce3ee!important;border-radius:11px!important}
+button{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a5b4fc!important;outline-offset:2px}
+body.dark{background:linear-gradient(145deg,#0b1020,#151b32)!important;color:#e7ecf7!important}
+body.dark #dashboard.card,body.dark .card{background:#151d31!important;color:#e7ecf7!important;border-color:#29344d!important}
+body.dark #dashboard .dashboard-topbar,body.dark .tc-note{background:#151d31!important;border-color:#29344d!important}
+body.dark #dashboard>h2,body.dark .ad-section-title h3,body.dark .ad-course strong,body.dark .ad-stat b{color:#edf1ff!important}
+body.dark .ad-welcome,body.dark .ad-course p,body.dark .ad-stat small{color:#aab6ce!important}
+body.dark .ad-card,body.dark .ad-book-card,body.dark .ad-addon-card,body.dark .ad-course,body.dark .ad-action{background:#1c2740!important;border-color:#303d59!important;color:#edf1ff!important}
+body.dark .ad-stat{background:#202c46!important;border-color:#34415e!important}
+body.dark #dashboard #walletTransferToggleBtn{background:#29345b!important;color:#dfe3ff!important;border-color:#3c4774!important}
+body.dark .icon-btn{background:#202b43!important;border-color:#34415e!important;color:#fff!important}
+body.dark #studentProductsGrid h3,body.dark #studentProductsGrid .ad-book-price{color:#f1f4ff!important}
+body.dark #studentProductsGrid p{color:#aab6ce!important}
+body.dark #studentProductsGrid .ad-book-cover{background:#202b43!important}
+@media(max-width:800px){
+ body{padding:12px 9px!important}
+ #dashboard.card{border-radius:21px!important}
+ #studentProductsGrid,.aducate-products-grid{grid-template-columns:1fr 1fr!important}
+ #studentProductsGrid .ad-book-cover{height:125px!important;flex-basis:125px!important}
+ .ad-grid{grid-template-columns:1fr!important}
+ .ad-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .dashboard-topbar{padding:15px 17px 11px!important}
+ #dashboard>h2{padding:20px 18px 4px!important;font-size:26px!important}
+ .ad-welcome{padding:5px 18px 0!important}
+ #studentProductsSection{margin:20px 18px 14px!important}
+ #dashboard .wallet-box{margin:18px 18px 8px!important;padding:21px!important}
+ #dashboard #walletTransferToggleBtn{width:calc(100% - 36px)!important;margin:8px 18px!important}
+ #dashboard #walletTransferPanel{margin:10px 18px 16px!important}
+ #dashboard .ad-main{padding:8px 18px 22px!important}
+ #dashboard .dashboard-actions{padding:0 18px 18px!important}
+}
+@media(max-width:520px){
+ body{padding:7px 6px!important}
+ .card{padding:17px!important;border-radius:20px!important}
+ #dashboard.card{width:100%!important}
+ #studentProductsGrid,.aducate-products-grid{grid-template-columns:1fr!important}
+ #studentProductsGrid .student-product-layout{flex-direction:row!important;align-items:flex-start!important}
+ #studentProductsGrid .ad-book-cover{width:100px!important;height:125px!important;flex:0 0 100px!important}
+ #studentProductsGrid p{min-height:0!important}
+ .ad-section-title{align-items:flex-start!important}
+ .ad-section-title h3{font-size:15px!important}
+ .ad-section-title>span{font-size:10px!important;text-align:right}
+ .ad-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .ad-stat{padding:11px 8px!important}
+ .ad-stat b{font-size:18px!important}
+ .ad-stat small{font-size:10px!important}
+ .ad-addon-grid{grid-template-columns:1fr!important}
+ .ad-addon-card{padding:12px!important}
+ .ad-action{min-height:88px!important}
+ #dashboard .wallet-val{font-size:34px!important}
+ .activity-grid{grid-template-columns:1fr 1fr!important}
+ .kbc-topbar{align-items:flex-start!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
