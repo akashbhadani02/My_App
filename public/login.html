@@ -660,10 +660,9 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
 </style>
 
 
-<style id="course-movie-booking-button-fix">
-.course-hero-actions .course-movie-booking{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:13px 20px;border-radius:13px;background:linear-gradient(135deg,#facc15,#f97316);color:#1f2937!important;text-decoration:none;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.16);transition:transform .2s,filter .2s;white-space:nowrap}
-.course-hero-actions .course-movie-booking:hover{transform:translateY(-2px);filter:brightness(1.05)}
-@media(max-width:780px){.course-hero-actions .course-movie-booking{width:100%;white-space:normal}}
+<style id="movie-booking-button-style">
+.course-hero-actions .movie-booking-btn{background:linear-gradient(135deg,#f97316,#dc2626)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 10px 24px rgba(220,38,38,.22)!important}
+.course-hero-actions .movie-booking-btn:hover{filter:brightness(1.06)}
 </style>
 </head>
 
@@ -679,7 +678,7 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
         <div class="course-hero-actions">
           <button type="button" onclick="openCourseLogin()">🔐 Continue to Login</button>
           <button type="button" class="course-secondary" onclick="document.getElementById('courseModules').scrollIntoView({behavior:'smooth'})">📚 View Course Details</button>
-          <a class="course-movie-booking" href="movie-booking.html">🎬 Movie Booking</a>
+          <button type="button" class="movie-booking-btn" onclick="window.location.href='https://eksafarmovie.vercel.app/'">🎬 Movie Booking</button>
         </div>
       </div>
       <div class="course-visual">
