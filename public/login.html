@@ -659,11 +659,6 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
 @media(min-width:761px) and (max-width:1050px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 
-
-<style id="movie-booking-button-style">
-.course-hero-actions .movie-booking-btn{background:linear-gradient(135deg,#f97316,#dc2626)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 10px 24px rgba(220,38,38,.22)!important}
-.course-hero-actions .movie-booking-btn:hover{filter:brightness(1.06)}
-</style>
 </head>
 
 <body>
@@ -678,7 +673,7 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
         <div class="course-hero-actions">
           <button type="button" onclick="openCourseLogin()">🔐 Continue to Login</button>
           <button type="button" class="course-secondary" onclick="document.getElementById('courseModules').scrollIntoView({behavior:'smooth'})">📚 View Course Details</button>
-          <button type="button" class="movie-booking-btn" onclick="window.location.href='https://eksafarmovie.vercel.app/'">🎬 Movie Booking</button>
+          <button type="button" class="course-secondary" onclick="location.href='/movie-booking.html'">🎬 Movie Booking</button>
         </div>
       </div>
       <div class="course-visual">
@@ -725,6 +720,18 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
     <div class="section-heading"><span>ADUCATE PRODUCTS</span><h2>📚 Book, 📱 Tablet & 💻 Laptop</h2><p>Admin દ્વારા અપડેટ કરેલી price, image અને availability અહીં જોવા મળશે. Product details જુઓ અને ખરીદી માટે login કરો.</p></div>
     <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
   </section>
+
+  <section id="loginPhotoGallery" style="margin:34px 0 10px;padding:24px;background:#fff;border:1px solid #e4e8f0;border-radius:20px;box-shadow:0 12px 35px rgba(31,41,55,.07)">
+    <div style="text-align:center;margin-bottom:18px"><span style="font-size:12px;letter-spacing:2px;color:#6366f1;font-weight:800">ADUCATE MOMENTS</span><h2 style="margin:7px 0;color:#172033">🖼️ Photo Gallery</h2><p style="margin:0;color:#64748b">અમારી Gallery ના ફોટા જુઓ.</p></div>
+    <div id="loginGalleryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"><p style="grid-column:1/-1;text-align:center;color:#64748b">Gallery loading...</p></div>
+  </section>
+  <div id="loginGalleryLightbox" role="dialog" aria-modal="true" aria-label="Gallery image" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,7,18,.92);align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeLoginGalleryLightbox()">
+    <button type="button" onclick="closeLoginGalleryLightbox()" aria-label="Close gallery" style="position:absolute;top:16px;right:18px;font-size:28px;background:#fff;color:#111;border:0;border-radius:50%;width:44px;height:44px">×</button>
+    <button type="button" onclick="moveLoginGallery(-1)" aria-label="Previous image" style="position:absolute;left:12px;top:50%;font-size:26px;padding:8px 14px">‹</button>
+    <img id="loginGalleryLargeImage" alt="Gallery photo" style="max-width:88vw;max-height:84vh;object-fit:contain;border-radius:12px">
+    <button type="button" onclick="moveLoginGallery(1)" aria-label="Next image" style="position:absolute;right:12px;top:50%;font-size:26px;padding:8px 14px">›</button>
+  </div>
+  <style>@media(max-width:600px){#loginPhotoGallery{padding:15px!important;margin:22px 0 8px!important}#loginGalleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}</style>
 
   <section class="book-offer">
     <div class="book-offer-cover"><img src="/book.jpeg" alt="Aducate English All in One Book"></div>
@@ -1213,6 +1220,16 @@ async function performLogin(mobile, password){
 })();
 </script>
 <script src="/global-watermark.js" defer></script>
+<script id="public-login-gallery-script">
+let publicLoginGallery=[];let publicLoginGalleryIndex=0;
+async function loadPublicLoginGallery(){const grid=document.getElementById('loginGalleryGrid');if(!grid)return;try{const r=await fetch('/api/admin/gallery?_='+Date.now(),{cache:'no-store'});const d=await r.json();publicLoginGallery=d.images||[];if(!publicLoginGallery.length){document.getElementById('loginPhotoGallery').style.display='none';return;}grid.innerHTML=publicLoginGallery.map((x,i)=>`<button type="button" onclick="openLoginGalleryLightbox(${i})" style="padding:0;border:0;background:transparent;cursor:pointer;overflow:hidden;border-radius:12px;aspect-ratio:4/3"><img src="${x.data}" alt="${String(x.title||'Aducate gallery photo').replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></button>`).join('');}catch(e){document.getElementById('loginPhotoGallery').style.display='none';console.warn('Gallery could not load',e);}}
+function openLoginGalleryLightbox(i){publicLoginGalleryIndex=i;const x=publicLoginGallery[i];if(!x)return;document.getElementById('loginGalleryLargeImage').src=x.data;document.getElementById('loginGalleryLightbox').style.display='flex';}
+function closeLoginGalleryLightbox(){document.getElementById('loginGalleryLightbox').style.display='none';}
+function moveLoginGallery(step){if(!publicLoginGallery.length)return;publicLoginGalleryIndex=(publicLoginGalleryIndex+step+publicLoginGallery.length)%publicLoginGallery.length;document.getElementById('loginGalleryLargeImage').src=publicLoginGallery[publicLoginGalleryIndex].data;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLoginGalleryLightbox();if(e.key==='ArrowLeft')moveLoginGallery(-1);if(e.key==='ArrowRight')moveLoginGallery(1);});
+document.addEventListener('DOMContentLoaded',loadPublicLoginGallery);
+</script>
+
 </body>
 </html><style id="vibrant-readable-login-v3">
 :root{--ink:#172033;--muted:#526078}

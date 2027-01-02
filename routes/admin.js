@@ -73,6 +73,35 @@ router.delete('/app-logo', adminAuth, async (req, res) => {
     } catch (err) { res.status(500).json({ success:false, message:'Could not remove app logo' }); }
 });
 
+// ===========================
+// Admin-managed Login Gallery
+// ===========================
+router.get('/gallery', async (req, res) => {
+    try {
+        const admin = await Admin.findOne({}).select('galleryImages').lean();
+        res.set('Cache-Control', 'no-store');
+        res.json({ success: true, images: admin?.galleryImages || [] });
+    } catch (err) { res.status(500).json({ success: false, message: 'Could not load gallery' }); }
+});
+
+router.put('/gallery', adminAuth, async (req, res) => {
+    try {
+        const images = req.body?.images;
+        if (!Array.isArray(images) || images.length > 12) return res.status(400).json({ success: false, message: 'Upload up to 12 images.' });
+        const cleaned = images.map(x => ({ title: String(x.title || '').trim().slice(0, 80), data: String(x.data || '') }));
+        if (cleaned.some(x => !/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(x.data) || x.data.length > 1400000)) {
+            return res.status(400).json({ success: false, message: 'Each image must be JPG, PNG, WEBP or GIF and under about 1 MB.' });
+        }
+        if (cleaned.reduce((n, x) => n + x.data.length, 0) > 4800000) return res.status(400).json({ success: false, message: 'Gallery is too large. Keep the total image size under about 3.5 MB.' });
+        const admin = await Admin.findById(req.admin?.id || req.admin?._id);
+        if (!admin) return res.status(404).json({ success: false, message: 'Admin not found' });
+        admin.galleryImages = cleaned;
+        await admin.save();
+        res.set('Cache-Control', 'no-store');
+        res.json({ success: true, images: admin.galleryImages });
+    } catch (err) { console.error('Gallery save error:', err); res.status(500).json({ success: false, message: 'Could not save gallery' }); }
+});
+
 const QuizAnswerHistory = require("../models/QuizAnswerHistory");
 const { ensureQuestionsSeeded } = require("./questions");
 const { webpush, configureWebPush } = require("../services/webPush");

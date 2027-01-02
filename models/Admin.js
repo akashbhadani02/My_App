@@ -16,7 +16,9 @@ const adminSchema = new mongoose.Schema({
     questionCorrectReward: { type: Number, default: 0.50 },
     questionWrongPenalty: { type: Number, default: 0.30 },
     // Admin controlled app logo used in dashboard and PWA install icon
-    appLogo: { type: String, default: "" }
+    appLogo: { type: String, default: "" },
+    // Admin-managed public login-page gallery images
+    galleryImages: { type: [{ title: { type: String, default: "" }, data: { type: String, required: true } }], default: [] }
 }, { timestamps: true });
 
 module.exports = mongoose.model("Admin", adminSchema);
