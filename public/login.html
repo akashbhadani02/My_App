@@ -683,6 +683,24 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
     </div>
   </header>
 
+  <section id="loginPhotoGallery" class="login-photo-gallery">
+    <div class="login-gallery-heading"><div><span>ADUCATE MOMENTS</span><h2>🖼️ Photo Gallery</h2><p>અમારી Gallery ના ફોટા જુઓ.</p></div><div class="login-gallery-controls" aria-label="Gallery slider controls"><button type="button" onclick="scrollLoginGallery(-1)" aria-label="Previous gallery photos">‹</button><button type="button" onclick="scrollLoginGallery(1)" aria-label="Next gallery photos">›</button></div></div>
+    <div class="login-gallery-viewport"><div id="loginGalleryGrid" class="login-gallery-track"><p class="login-gallery-loading">Gallery loading...</p></div></div>
+  </section>
+  <div id="loginGalleryLightbox" class="login-gallery-lightbox" role="dialog" aria-modal="true" aria-label="Gallery image" onclick="if(event.target===this)closeLoginGalleryLightbox()">
+    <button type="button" class="login-gallery-close" onclick="closeLoginGalleryLightbox()" aria-label="Close gallery">×</button>
+    <div class="login-gallery-viewer"><img id="loginGalleryLargeImage" alt="Gallery photo"><div class="login-gallery-viewer-controls"><button type="button" onclick="moveLoginGallery(-1)" aria-label="Previous image">‹ Previous</button><span id="loginGalleryCounter"></span><button type="button" onclick="moveLoginGallery(1)" aria-label="Next image">Next ›</button></div></div>
+  </div>
+  <style>
+    .login-photo-gallery{margin:28px 0 34px;padding:22px 24px;background:#fff;border:1px solid #e4e8f0;border-radius:20px;box-shadow:0 12px 35px rgba(31,41,55,.07);min-width:0}
+    .login-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.login-gallery-heading span{font-size:12px;letter-spacing:2px;color:#6366f1;font-weight:800}.login-gallery-heading h2{margin:7px 0;color:#172033}.login-gallery-heading p{margin:0;color:#64748b}
+    .login-gallery-controls{display:flex;gap:9px;flex:0 0 auto}.login-gallery-controls button{width:42px;height:42px;border:1px solid #cbd5e1;border-radius:50%;background:#f8fafc;color:#172033;font-size:28px;line-height:1;cursor:pointer;display:grid;place-items:center}.login-gallery-controls button:hover{background:#e0e7ff;border-color:#818cf8}
+    .login-gallery-viewport{width:100%;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 1px 12px}.login-gallery-track{display:flex;gap:14px;width:max-content;min-width:100%;align-items:stretch}
+    .login-gallery-item{flex:0 0 clamp(190px,25vw,270px);height:clamp(145px,19vw,205px);padding:0;border:0;background:#f1f5f9;border-radius:13px;overflow:hidden;cursor:pointer;scroll-snap-align:start;display:flex;align-items:center;justify-content:center}.login-gallery-item img{width:100%;height:100%;object-fit:contain;display:block}.login-gallery-loading{padding:20px;color:#64748b}
+    .login-gallery-lightbox{display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,7,18,.94);align-items:center;justify-content:center;padding:70px 16px 22px}.login-gallery-close{position:absolute;top:14px;right:16px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:28px;cursor:pointer}.login-gallery-viewer{width:min(100%,1100px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}.login-gallery-viewer img{max-width:100%;max-height:calc(100% - 62px);width:auto;height:auto;object-fit:contain;border-radius:12px}.login-gallery-viewer-controls{width:100%;display:flex;align-items:center;justify-content:center;gap:18px;color:#fff}.login-gallery-viewer-controls button{border:1px solid #94a3b8;border-radius:9px;background:#1e293b;color:#fff;padding:10px 16px;font-size:15px;cursor:pointer}#loginGalleryCounter{min-width:54px;text-align:center;color:#cbd5e1;font-size:13px}
+    @media(max-width:700px){.login-photo-gallery{padding:15px;margin:20px 0 24px;border-radius:16px}.login-gallery-heading{align-items:center;gap:8px}.login-gallery-heading h2{font-size:21px}.login-gallery-heading p{font-size:13px}.login-gallery-controls button{width:36px;height:36px;font-size:24px}.login-gallery-track{gap:10px}.login-gallery-item{flex-basis:78vw;height:54vw;max-height:230px}.login-gallery-lightbox{padding:66px 10px 14px}.login-gallery-viewer-controls{gap:8px}.login-gallery-viewer-controls button{padding:9px 11px;font-size:13px}}
+  </style>
+
   <section id="courseModules" class="course-section">
     <div class="section-heading"><span>WHAT YOU WILL LEARN</span><h2>Course માં શું શું આવે છે?</h2><p>તમારા English learning journey ને step-by-step structured રાખવા માટે મુખ્ય learning areas.</p></div>
     <div class="module-grid">
@@ -721,17 +739,7 @@ body:has(#courseOverview[style*="block"]){display:block!important;min-height:100
     <div id="overviewProductGrid" class="module-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>
   </section>
 
-  <section id="loginPhotoGallery" style="margin:34px 0 10px;padding:24px;background:#fff;border:1px solid #e4e8f0;border-radius:20px;box-shadow:0 12px 35px rgba(31,41,55,.07)">
-    <div style="text-align:center;margin-bottom:18px"><span style="font-size:12px;letter-spacing:2px;color:#6366f1;font-weight:800">ADUCATE MOMENTS</span><h2 style="margin:7px 0;color:#172033">🖼️ Photo Gallery</h2><p style="margin:0;color:#64748b">અમારી Gallery ના ફોટા જુઓ.</p></div>
-    <div id="loginGalleryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px"><p style="grid-column:1/-1;text-align:center;color:#64748b">Gallery loading...</p></div>
-  </section>
-  <div id="loginGalleryLightbox" role="dialog" aria-modal="true" aria-label="Gallery image" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,7,18,.92);align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeLoginGalleryLightbox()">
-    <button type="button" onclick="closeLoginGalleryLightbox()" aria-label="Close gallery" style="position:absolute;top:16px;right:18px;font-size:28px;background:#fff;color:#111;border:0;border-radius:50%;width:44px;height:44px">×</button>
-    <button type="button" onclick="moveLoginGallery(-1)" aria-label="Previous image" style="position:absolute;left:12px;top:50%;font-size:26px;padding:8px 14px">‹</button>
-    <img id="loginGalleryLargeImage" alt="Gallery photo" style="max-width:88vw;max-height:84vh;object-fit:contain;border-radius:12px">
-    <button type="button" onclick="moveLoginGallery(1)" aria-label="Next image" style="position:absolute;right:12px;top:50%;font-size:26px;padding:8px 14px">›</button>
-  </div>
-  <style>@media(max-width:600px){#loginPhotoGallery{padding:15px!important;margin:22px 0 8px!important}#loginGalleryGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}</style>
+
 
   <section class="book-offer">
     <div class="book-offer-cover"><img src="/book.jpeg" alt="Aducate English All in One Book"></div>
@@ -1222,12 +1230,11 @@ async function performLogin(mobile, password){
 <script src="/global-watermark.js" defer></script>
 <script id="public-login-gallery-script">
 let publicLoginGallery=[];let publicLoginGalleryIndex=0;
-async function loadPublicLoginGallery(){const grid=document.getElementById('loginGalleryGrid');if(!grid)return;try{const r=await fetch('/api/admin/gallery?_='+Date.now(),{cache:'no-store'});const d=await r.json();publicLoginGallery=d.images||[];if(!publicLoginGallery.length){document.getElementById('loginPhotoGallery').style.display='none';return;}grid.innerHTML=publicLoginGallery.map((x,i)=>`<button type="button" onclick="openLoginGalleryLightbox(${i})" style="padding:0;border:0;background:transparent;cursor:pointer;overflow:hidden;border-radius:12px;aspect-ratio:4/3;background:#f1f5f9;display:flex;align-items:center;justify-content:center"><img src="${x.data}" alt="${String(x.title||'Aducate gallery photo').replace(/&/g,'&amp;').replace(/\"/g,'&quot;')}" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:block"></button>`).join('');}catch(e){document.getElementById('loginPhotoGallery').style.display='none';console.warn('Gallery could not load',e);}}
-function openLoginGalleryLightbox(i){publicLoginGalleryIndex=i;const x=publicLoginGallery[i];if(!x)return;document.getElementById('loginGalleryLargeImage').src=x.data;document.getElementById('loginGalleryLightbox').style.display='flex';}
-function closeLoginGalleryLightbox(){document.getElementById('loginGalleryLightbox').style.display='none';}
-function moveLoginGallery(step){if(!publicLoginGallery.length)return;publicLoginGalleryIndex=(publicLoginGalleryIndex+step+publicLoginGallery.length)%publicLoginGallery.length;document.getElementById('loginGalleryLargeImage').src=publicLoginGallery[publicLoginGalleryIndex].data;}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLoginGalleryLightbox();if(e.key==='ArrowLeft')moveLoginGallery(-1);if(e.key==='ArrowRight')moveLoginGallery(1);});
-document.addEventListener('DOMContentLoaded',loadPublicLoginGallery);
+async function loadPublicLoginGallery(){const grid=document.getElementById('loginGalleryGrid');if(!grid)return;try{const r=await fetch('/api/admin/gallery?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Gallery request failed');const d=await r.json();publicLoginGallery=Array.isArray(d.images)?d.images:[];if(!publicLoginGallery.length){document.getElementById('loginPhotoGallery').style.display='none';return;}grid.innerHTML=publicLoginGallery.map((x,i)=>`<button type="button" class="login-gallery-item" onclick="openLoginGalleryLightbox(${i})" aria-label="Open gallery image ${i+1}"><img src="${x.data}" alt="${String(x.title||'Aducate gallery photo').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" loading="lazy"></button>`).join('');}catch(e){document.getElementById('loginPhotoGallery').style.display='none';console.warn('Gallery could not load',e);}}
+function scrollLoginGallery(direction){const viewport=document.querySelector('.login-gallery-viewport');if(!viewport)return;const item=viewport.querySelector('.login-gallery-item');const amount=item?item.getBoundingClientRect().width+14:viewport.clientWidth*.8;viewport.scrollBy({left:direction*amount,behavior:'smooth'});}
+function updateLoginGalleryLightbox(){const x=publicLoginGallery[publicLoginGalleryIndex];if(!x)return;document.getElementById('loginGalleryLargeImage').src=x.data;document.getElementById('loginGalleryCounter').textContent=(publicLoginGalleryIndex+1)+' / '+publicLoginGallery.length;}
+function openLoginGalleryLightbox(i){publicLoginGalleryIndex=i;updateLoginGalleryLightbox();document.getElementById('loginGalleryLightbox').style.display='flex';}function closeLoginGalleryLightbox(){document.getElementById('loginGalleryLightbox').style.display='none';}function moveLoginGallery(step){if(!publicLoginGallery.length)return;publicLoginGalleryIndex=(publicLoginGalleryIndex+step+publicLoginGallery.length)%publicLoginGallery.length;updateLoginGalleryLightbox();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLoginGalleryLightbox();if(document.getElementById('loginGalleryLightbox').style.display==='flex'){if(e.key==='ArrowLeft')moveLoginGallery(-1);if(e.key==='ArrowRight')moveLoginGallery(1);}});document.addEventListener('DOMContentLoaded',loadPublicLoginGallery);
 </script>
 
 </body>
