@@ -89,8 +89,8 @@ router.put('/gallery', adminAuth, async (req, res) => {
         const images = req.body?.images;
         if (!Array.isArray(images) || images.length > 12) return res.status(400).json({ success: false, message: 'Upload up to 12 images.' });
         const cleaned = images.map(x => ({ title: String(x.title || '').trim().slice(0, 80), data: String(x.data || '') }));
-        if (cleaned.some(x => !/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(x.data) || x.data.length > 1400000)) {
-            return res.status(400).json({ success: false, message: 'Each image must be JPG, PNG, WEBP or GIF and under about 1 MB.' });
+        if (cleaned.some(x => !/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(x.data) || x.data.length > 400000)) {
+            return res.status(400).json({ success: false, message: 'Each processed image must be WEBP and under 280 KB. Please reselect the original image so it can be compressed.' });
         }
         if (cleaned.reduce((n, x) => n + x.data.length, 0) > 4800000) return res.status(400).json({ success: false, message: 'Gallery is too large. Keep the total image size under about 3.5 MB.' });
         const admin = await Admin.findById(req.admin?.id || req.admin?._id);
